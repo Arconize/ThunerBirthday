@@ -1,18 +1,67 @@
-# 🎂 Bloop's 10-Quest Birthday Adventure for Thuner ✨
+<div align="center">
 
-An interactive 10-level brain-teaser puzzle game built as a birthday gift, culminating in an interactive **Happy Birthday Thuner** celebration screen!
+# 🎂✨ Happy Birthday, Thuner! ✨🎂
 
-## 🧩 The 10 Brain-Teaser Quests
-1. **Bloop's Crystal Ice Slide** — Frictionless momentum maze with key & portal
-2. **Sleeping Constellation** — 4×4 Quantum Lights-Out star grid
-3. **Vanishing Sky Clouds** — Single-stroke Hamiltonian cloud walk with 2× double cloud
-4. **Neon Party Conduit** — 5×5 leak-free rotatable energy circuit
-5. **Broken Bridge Trick** — "Think outside the box" draggable scene puzzle
-6. **Four-Tier Cake Tower** — 4-tier birthday cake Tower of Hanoi
-7. **Prism Laser & Mirrors** — Real-time raycast laser & rotatable mirror optics
-8. **Harmonic Memory Vault** — 3-round pentatonic Web Audio musical sequence lock
-9. **Detective Cipher Safe** — Unique 4-digit deductive logic safe
-10. **Twin Sync: Bloop & Spark** — Synchronized dual-character spatial puzzle
+<img src="https://img.shields.io/badge/%F0%9F%8E%89_Happy_Birthday-THUNER-ff6b9d?style=for-the-badge&labelColor=171b3a" alt="Happy Birthday Thuner" />
+<img src="https://img.shields.io/badge/%F0%9F%A7%A9_Quests-10_Brain_Teasers-4cc9f0?style=for-the-badge&labelColor=171b3a" alt="10 Brain Teasers" />
+<img src="https://img.shields.io/badge/%F0%9F%8E%81_Final_Vault-Top_Secret-ffd166?style=for-the-badge&labelColor=171b3a" alt="Final Vault" />
 
-## 🚀 Live on GitHub Pages
-Enable GitHub Pages in **Settings → Pages** (either **GitHub Actions** or **Deploy from a branch → `main` / `/ (root)`**).
+<br />
+<br />
+
+### 🌟 *یک ماجراجویی ۱۰ مرحله‌ای ویژه برای تولد یک رفیق درجه‌یک!* 🌟
+
+> **«هر قفلی یک راز دارد، و پشت آخرین دروازه، یک جشن ویژه منتظر توست...»**
+
+<br />
+
+## 🚀 [🎮 ورود به بازی و شروع چالش تولد تانر!](https://arconize.github.io/ThunerBirthday/)
+*(برای باز کردن جعبه سورپرایز تولدت، باید هر ۱۰ مرحله فکری رو فتح کنی!)*
+
+</div>
+
+---
+
+## 🟢 همراه تو در این سفر: «بلوپ» (Bloop)
+
+در این ماجراجویی، **بلوپ** همراه توست تا از ۱۰ دنیای فکری متفاوت عبور کنی؛ از سرسره‌های یخی و صورت‌های فلکی خاموش گرفته تا پرتوهای لیزر، گاوصندوق‌های رمزدار و معماهای خارج از چارچوب!
+
+| مرحله | چالش | سبک معما |
+| :---: | :--- | :--- |
+| **01** | 🧊 **سرسره کریستالی بلوپ** | مسیر و حرکت روی یخ |
+| **02** | 🌟 **صورت‌فلکی خاموش** | منطق شبکه‌ای ستاره‌ها |
+| **03** | ☁️ **ابرهای ناپدیدشونده** | مسیر یک‌طرفه آسمان |
+| **04** | ⚡ **مدار نئونی جشن** | مهندسی مسیر انرژی |
+| **05** | 🎈 **پل شکسته و معمای فریبنده** | تفکر خارج از چارچوب! |
+| **06** | 🍰 **برج کیک چهارطبقه** | استراتژی کلاسیک |
+| **07** | 💎 **آینه‌ها و منشور لیزری** | نور و بازتاب دقیق |
+| **08** | 🎵 **ملودی گاوصندوق کهکشانی** | حافظه و موسیقی |
+| **09** | 🔐 **گاوصندوق رمزدار کارآگاه** | استنتاج منطقی محض |
+| **10** | 👑 **رقص دوگانه: بلوپ و اسپارک** | چالش نهایی هماهنگی! |
+
+---
+
+<div align="center">
+
+## 💌 پیامی برای Thuner عزیز
+
+**تانر جان، تولدت کلی مبارک!** 🥳💜  
+امیدوارم سال جدید زندگیت پر از موفقیت‌های بزرگ، ایده‌های درخشان، خنده‌های از ته دل و لحظه‌هایی باشه که همیشه با لبخند بهشون فکر کنی.  
+همیشه همین‌قدر باهوش، خاص، پرانرژی و خفن بمون! ✨🌌
+
+<br />
+
+```
+       ✨  🕯️   🕯️   🕯️   🕯️   🕯️  ✨
+         ┌───────────────────────┐
+         │    HAPPY BIRTHDAY     │
+      ┌──┴───────────────────────┴──┐
+      │         ★ THUNER ★          │
+   ───┴─────────────────────────────┴───
+```
+
+<br />
+
+**ساخته‌شده با کلی عشق و احترام به مناسبت تولدت 🎁🌟**
+
+</div>
