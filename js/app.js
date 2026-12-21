@@ -1,4 +1,4 @@
-// Main Application State, View Transitions, Native Dialogs & Telemetry
+// Main Application State, View Transitions, Animated Top-Layer Dialogs & Telemetry
 
 import { I18N } from './i18n.js';
 import { sound } from './audio.js';
@@ -53,7 +53,58 @@ function saveState() {
 
 const getDict = () => I18N[state.lang];
 
-// Progressive enhancement fallback for <dialog closedby="any">
+// Cross-browser discrete display transition probe & top-layer exit animation helper
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+}
+
+async function closeTopLayer(dialog) {
+  if (!dialog.open) return;
+  if (!supportsTopLayerExit() && !state.motionPaused) {
+    dialog.setAttribute('data-closing', '');
+    const animations = dialog.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((r) => setTimeout(r, 400))
+      ]);
+    }
+    if (!dialog.hasAttribute('data-closing')) return;
+    dialog.removeAttribute('data-closing');
+  }
+  dialog.close();
+}
+
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeTopLayer(dialog);
+  });
+  dialog.querySelectorAll('form[method="dialog"] button').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      closeTopLayer(dialog);
+    });
+  });
+}
+
+// Fallback light-dismiss for <dialog closedby="any">
 if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
   const isOutside = (e, dialog) => {
     const r = dialog.getBoundingClientRect();
@@ -63,7 +114,7 @@ if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElemen
     let pressedOutside = false;
     dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dialog); });
     dialog.addEventListener('pointerup', (e) => {
-      if (pressedOutside && isOutside(e, dialog)) dialog.close();
+      if (pressedOutside && isOutside(e, dialog)) closeTopLayer(dialog);
     });
   }
 }
@@ -131,7 +182,10 @@ function renderHUDProgress() {
     btn.textContent = String(i + 1).padStart(2, '0');
     btn.title = getDict().levels[i].title;
     btn.addEventListener('click', () => {
-      if (isUnlocked) goToLevel(i);
+      if (isUnlocked) {
+        sound.playClick(600);
+        goToLevel(i);
+      }
     });
     track.appendChild(btn);
   }
@@ -144,7 +198,10 @@ function renderHUDProgress() {
   finalNode.textContent = '★';
   finalNode.title = getDict().finaleMapItem;
   finalNode.addEventListener('click', () => {
-    if (allCleared) showFinale();
+    if (allCleared) {
+      sound.playClick(660);
+      showFinale();
+    }
   });
   track.appendChild(finalNode);
 }
@@ -157,6 +214,16 @@ function updateLevelTexts() {
   document.getElementById('level-title').textContent = meta.title;
   document.getElementById('level-desc').textContent = meta.desc;
   document.getElementById('move-counter').textContent = d.movesCount(state.levelMoves);
+}
+
+function bumpMoveCounter() {
+  const el = document.getElementById('move-counter');
+  el.textContent = getDict().movesCount(state.levelMoves);
+  if (state.motionPaused) return;
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+  setTimeout(() => el.classList.remove('bump'), 180);
 }
 
 function mountCurrentLevel() {
@@ -175,10 +242,12 @@ function mountCurrentLevel() {
   cleanupCurrentLevel = LEVEL_MOUNTERS[state.currentLevel]({
     mount: mountEl,
     lang: state.lang,
+    fx,
+    isMotionPaused: () => state.motionPaused,
     onMove() {
       state.levelMoves++;
       state.totalMoves++;
-      document.getElementById('move-counter').textContent = getDict().movesCount(state.levelMoves);
+      bumpMoveCounter();
     },
     onWin() {
       handleLevelWin();
@@ -211,6 +280,7 @@ function handleLevelWin() {
 }
 
 function goToLevel(idx) {
+  fx.stopAmbient();
   state.currentLevel = idx;
   transitionView(() => {
     state.view = 'game';
@@ -222,6 +292,7 @@ function goToLevel(idx) {
 }
 
 function showIntro() {
+  fx.stopAmbient();
   if (cleanupCurrentLevel) {
     cleanupCurrentLevel();
     cleanupCurrentLevel = null;
@@ -256,6 +327,13 @@ function showFinale() {
   finaleCtrl.onEnterFinale();
 }
 
+// Interactive Hero Core Click Reaction on Intro
+document.getElementById('intro-core')?.parentElement?.addEventListener('click', (e) => {
+  sound.playShard();
+  const rect = e.currentTarget.getBoundingClientRect();
+  fx.burst(22, (rect.left + rect.width / 2) / window.innerWidth, (rect.top + rect.height / 2) / window.innerHeight);
+});
+
 // Visor Pupil Tracking
 window.addEventListener('pointermove', (e) => {
   if (state.motionPaused) return;
@@ -263,8 +341,8 @@ window.addEventListener('pointermove', (e) => {
     const r = pupil.parentElement.getBoundingClientRect();
     if (r.width === 0) return;
     const angle = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
-    const dx = Math.cos(angle) * 2.5;
-    const dy = Math.sin(angle) * 1.4;
+    const dx = Math.cos(angle) * 2.6;
+    const dy = Math.sin(angle) * 1.5;
     pupil.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
   });
 });
@@ -308,7 +386,7 @@ document.getElementById('btn-sound').addEventListener('click', () => {
 
 document.getElementById('btn-motion').addEventListener('click', () => {
   state.motionPaused = !state.motionPaused;
-  fx.paused = state.motionPaused;
+  fx.setPaused(state.motionPaused);
   document.body.classList.toggle('motion-paused', state.motionPaused);
   document.getElementById('motion-ind-1').style.opacity = state.motionPaused ? '0.3' : '1';
   document.getElementById('motion-ind-2').style.opacity = state.motionPaused ? '0.3' : '1';
@@ -334,6 +412,8 @@ document.getElementById('btn-hint').addEventListener('click', () => {
   document.getElementById('hint-solution-text').textContent = meta.solution;
   document.getElementById('hint-solution-box').hidden = true;
   document.getElementById('btn-show-full-solution').hidden = false;
+  sound.playClick(560);
+  hintDialog.removeAttribute('data-closing');
   hintDialog.showModal();
 });
 
@@ -347,7 +427,7 @@ hintDialog.addEventListener('close', () => {
   hintDialog.returnValue = '';
 });
 
-// Stage Archive Map Modal
+// Stage Archive Map Modal with Staggered Cascade
 const mapDialog = document.getElementById('dialog-map');
 function openMapModal() {
   const d = getDict();
@@ -360,13 +440,15 @@ function openMapModal() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'archive-item';
+    btn.style.setProperty('--stagger-i', String(idx));
     btn.disabled = !isUnlocked;
     btn.innerHTML = `
       <span>${lvl.title}</span>
       <span class="archive-status">${isDone ? '[CLEARED]' : isUnlocked ? '[OPEN]' : '[LOCKED]'}</span>
     `;
-    btn.addEventListener('click', () => {
-      mapDialog.close();
+    btn.addEventListener('click', async () => {
+      sound.playClick(600);
+      await closeTopLayer(mapDialog);
       goToLevel(idx);
     });
     grid.appendChild(btn);
@@ -376,18 +458,22 @@ function openMapModal() {
   finBtn.type = 'button';
   finBtn.className = 'archive-item';
   finBtn.style.gridColumn = '1 / -1';
+  finBtn.style.setProperty('--stagger-i', '10');
   const allCleared = state.completed.length === 10;
   finBtn.disabled = !allCleared;
   finBtn.innerHTML = `
     <span>${d.finaleMapItem}</span>
     <span class="archive-status">${allCleared ? '[UNSEALED]' : '[CLASSIFIED]'}</span>
   `;
-  finBtn.addEventListener('click', () => {
-    mapDialog.close();
+  finBtn.addEventListener('click', async () => {
+    sound.playClick(660);
+    await closeTopLayer(mapDialog);
     showFinale();
   });
   grid.appendChild(finBtn);
 
+  sound.playClick(560);
+  mapDialog.removeAttribute('data-closing');
   mapDialog.showModal();
 }
 
@@ -398,7 +484,7 @@ mapDialog.addEventListener('close', () => {
   mapDialog.returnValue = '';
 });
 
-document.getElementById('btn-reset-all').addEventListener('click', () => {
+document.getElementById('btn-reset-all').addEventListener('click', async () => {
   state.unlockedLevel = 0;
   state.completed = [];
   state.currentLevel = 0;
@@ -406,7 +492,7 @@ document.getElementById('btn-reset-all').addEventListener('click', () => {
   state.elapsedCarry = 0;
   state.startedAt = Date.now();
   saveState();
-  mapDialog.close();
+  await closeTopLayer(mapDialog);
   showIntro();
 });
 

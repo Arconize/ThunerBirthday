@@ -1,7 +1,7 @@
 /* ==========================================================================
    THUNER // ARCHIVE-10
    Design Language: Matte Obsidian + Electric Cobalt (#002bff) + Faceted Cyan (#00e5ff) + Stark White
-   Sharp Chamfered Geometry, Hard Offset Slabs, Zero AI-Slop Gradients/Emojis
+   Tactical Motion System: Top-Layer Discrete Transitions, Button Sweeps, Board Kinetics
    ========================================================================== */
 
 :root {
@@ -26,6 +26,8 @@
   --font-display: 'Space Grotesk', 'Vazirmatn', sans-serif;
   --chamfer-lg: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
   --chamfer-sm: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 *, *::before, *::after {
@@ -59,6 +61,32 @@ button {
   display: none !important;
 }
 
+/* ==========================================================================
+   VIEW TRANSITIONS (SPA Screen Morphing)
+   ========================================================================== */
+.main-stage {
+  view-transition-name: stage-panel;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(stage-panel) {
+    animation: vtSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  ::view-transition-new(stage-panel) {
+    animation: vtSlideIn 0.34s var(--ease-out-expo) both;
+  }
+}
+
+@keyframes vtSlideOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-10px) scale(0.985); }
+}
+
+@keyframes vtSlideIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -67,7 +95,9 @@ button {
   }
 }
 
-/* Native Modal Dialogs */
+/* ==========================================================================
+   TOP-LAYER NATIVE DIALOG ANIMATIONS (Modern Web Guidance Compliant)
+   ========================================================================== */
 dialog {
   border: 1.5px solid var(--cyan);
   background: var(--bg-panel);
@@ -76,6 +106,15 @@ dialog {
   max-width: min(94vw, 560px);
   width: 100%;
   box-shadow: 8px 8px 0 var(--cobalt);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: var(--ease-out-expo);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(14px) scale(0.95);
+  }
 }
 
 dialog:modal {
@@ -83,9 +122,44 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(5, 7, 14, 0.84);
+  background-color: rgba(5, 7, 14, 0);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(14px) scale(0.95);
+    }
+  }
+}
+
+dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(5, 7, 14, 0.84);
+
+  @starting-style {
+    background-color: rgba(5, 7, 14, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog::backdrop {
+    transition-duration: 0.1s;
+  }
 }
 
 /* Canvas & Architectural Graphic Backdrop */
@@ -110,12 +184,11 @@ dialog::backdrop {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(0, 43, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 43, 255, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0, 43, 255, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 43, 255, 0.075) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
-/* Sharp Cobalt Geometric Cutouts inspired by Reference Artwork */
 .cobalt-wing {
   position: absolute;
   background: var(--cobalt);
@@ -141,20 +214,13 @@ dialog::backdrop {
 .slice-line {
   position: absolute;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.32), transparent);
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.36), transparent);
   width: 140%;
   left: -20%;
 }
 
-.slice-1 {
-  top: 22%;
-  transform: rotate(-7deg);
-}
-
-.slice-2 {
-  bottom: 18%;
-  transform: rotate(-7deg);
-}
+.slice-1 { top: 22%; transform: rotate(-7deg); }
+.slice-2 { bottom: 18%; transform: rotate(-7deg); }
 
 .bg-emblem-svg {
   position: absolute;
@@ -169,11 +235,35 @@ dialog::backdrop {
   body:not(.motion-paused) .bg-emblem-svg {
     animation: slowPulseTurn 48s linear infinite;
   }
+  body:not(.motion-paused) .wing-left {
+    animation: wingDriftA 14s ease-in-out infinite alternate;
+  }
+  body:not(.motion-paused) .wing-right {
+    animation: wingDriftB 16s ease-in-out infinite alternate;
+  }
+  body:not(.motion-paused) .slice-1 {
+    animation: slicePulse 7s ease-in-out infinite alternate;
+  }
 }
 
 @keyframes slowPulseTurn {
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes wingDriftA {
+  from { transform: translate(0, 0); }
+  to { transform: translate(18px, 14px); }
+}
+
+@keyframes wingDriftB {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-18px, -12px); }
+}
+
+@keyframes slicePulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
 }
 
 /* App Shell & Top Tactical HUD */
@@ -202,12 +292,36 @@ dialog::backdrop {
   box-shadow: 4px 4px 0 rgba(0, 43, 255, 0.35);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hud-bar {
+    animation: hudDropIn 0.45s var(--ease-out-expo) both;
+  }
+}
+
+@keyframes hudDropIn {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .brand-lockup {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
   padding: 2px 6px;
+  transition: transform 0.18s var(--ease-out-expo);
+}
+
+.brand-lockup:hover {
+  transform: translateX(-2px);
+}
+
+.brand-cross {
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.brand-lockup:hover .brand-cross {
+  transform: rotate(90deg) scale(1.08);
 }
 
 .brand-titles {
@@ -229,6 +343,7 @@ dialog::backdrop {
   font-size: 0.94rem;
 }
 
+/* Progress Nodes with Active Beacon & Hover Lift */
 .progress-track {
   display: flex;
   align-items: center;
@@ -238,6 +353,7 @@ dialog::backdrop {
 }
 
 .prog-node {
+  position: relative;
   width: 26px;
   height: 26px;
   background: var(--bg-cell);
@@ -250,7 +366,13 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+  transition: background-color 0.18s, border-color 0.18s, transform 0.18s var(--ease-spring), box-shadow 0.18s;
+}
+
+.prog-node.unlocked:hover:not(.active) {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  color: var(--white);
 }
 
 .prog-node.unlocked {
@@ -269,8 +391,8 @@ dialog::backdrop {
   border-color: var(--white);
   color: #04101f;
   font-weight: 900;
-  transform: translateY(-2px);
-  box-shadow: 0 3px 0 var(--cobalt);
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 3px 0 var(--cobalt), 0 0 12px rgba(0, 229, 255, 0.5);
 }
 
 .prog-node:disabled {
@@ -282,6 +404,31 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Tactical Buttons with Diagonal Light-Sweep Sheen */
+.tac-btn, .action-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.tac-btn::after, .action-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.42s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tac-btn:hover::after, .action-btn:hover::after {
+    left: 145%;
+  }
 }
 
 .tac-btn {
@@ -296,12 +443,17 @@ dialog::backdrop {
   font-size: 0.83rem;
   font-weight: 700;
   clip-path: var(--chamfer-sm);
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s, transform 0.12s;
 }
 
 .tac-btn:hover {
   background: var(--cobalt);
   border-color: var(--cyan);
+  transform: translateY(-1px);
+}
+
+.tac-btn:active {
+  transform: translateY(1px) scale(0.97);
 }
 
 .tac-btn.icon-only {
@@ -316,6 +468,12 @@ dialog::backdrop {
 .tac-mark {
   color: var(--cobalt-bright);
   font-size: 0.75rem;
+  transition: transform 0.22s var(--ease-spring);
+}
+
+.tac-btn:hover .tac-mark {
+  transform: rotate(45deg) scale(1.2);
+  color: var(--cyan);
 }
 
 .tac-mark.cyan {
@@ -327,7 +485,7 @@ dialog::backdrop {
   color: var(--cyan);
 }
 
-/* Main Panel Framing with Hard Cobalt Back-Slab */
+/* Main Panel Framing with Animated Offset Cobalt Back-Slab */
 .main-stage {
   flex: 1;
   display: flex;
@@ -347,6 +505,13 @@ dialog::backdrop {
   background: var(--cobalt);
   clip-path: var(--chamfer-lg);
   z-index: 0;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-frame:hover > .panel-slab {
+    transform: translate(10px, 10px);
+  }
 }
 
 .panel-slab.cyan-slab {
@@ -362,7 +527,7 @@ dialog::backdrop {
   padding: 28px 26px;
 }
 
-/* Intro Screen Layout */
+/* Intro Screen Staggered Entrance */
 .intro-top-grid {
   display: grid;
   grid-template-columns: 220px 1fr;
@@ -377,6 +542,22 @@ dialog::backdrop {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .intro-copy > * {
+    animation: staggerRise 0.5s var(--ease-out-expo) both;
+  }
+  .intro-copy > *:nth-child(1) { animation-delay: 0.04s; }
+  .intro-copy > *:nth-child(2) { animation-delay: 0.1s; }
+  .intro-copy > *:nth-child(3) { animation-delay: 0.16s; }
+  .intro-copy > *:nth-child(4) { animation-delay: 0.22s; }
+  .intro-copy > *:nth-child(5) { animation-delay: 0.28s; }
+}
+
+@keyframes staggerRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .emblem-showcase {
   position: relative;
   height: 220px;
@@ -386,9 +567,30 @@ dialog::backdrop {
   background: #0c101a;
   border: 1px solid var(--border-line);
   overflow: hidden;
+  cursor: pointer;
 }
 
-/* Sharp X-cut graphic frame inspired by Image 2 */
+.emblem-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.08) 50%, transparent 100%);
+  height: 45%;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .emblem-showcase::before {
+    animation: scanSweep 4.2s linear infinite;
+  }
+}
+
+@keyframes scanSweep {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(260%); }
+}
+
 .x-frame-cut {
   position: absolute;
   width: 170px;
@@ -396,6 +598,11 @@ dialog::backdrop {
   background: var(--cobalt);
   clip-path: polygon(0 12%, 38% 35%, 50% 0, 62% 35%, 100% 12%, 82% 50%, 100% 88%, 62% 65%, 50% 100%, 38% 65%, 0 88%, 18% 50%);
   opacity: 0.9;
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.emblem-showcase:hover .x-frame-cut {
+  transform: scale(1.06) rotate(4deg);
 }
 
 .x-frame-cut::after {
@@ -405,7 +612,7 @@ dialog::backdrop {
   border: 2px solid var(--white);
 }
 
-/* Sleek Angular Cyber-Core Character (Replaces Pink Emoji Blob!) */
+/* Sleek Angular Cyber-Core Character with Blinking Visor & Rotating Halo */
 .cyber-core {
   position: relative;
   display: inline-flex;
@@ -432,6 +639,36 @@ dialog::backdrop {
   opacity: 0.92;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .core-cross-halo {
+    animation: haloOrbit 16s linear infinite;
+  }
+  body:not(.motion-paused) .hero-core {
+    animation: coreHover 3.2s ease-in-out infinite;
+  }
+  body:not(.motion-paused) .sm-core {
+    animation: coreHover 2.6s ease-in-out infinite;
+  }
+  body:not(.motion-paused) .v-eye {
+    animation: visorBlink 5.2s ease-in-out infinite;
+  }
+}
+
+@keyframes haloOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes coreHover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes visorBlink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+
 .core-shell {
   width: 72%;
   height: 72%;
@@ -442,6 +679,12 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s;
+}
+
+.emblem-showcase:hover .core-shell {
+  transform: rotate(45deg) scale(1.08);
+  box-shadow: 0 0 0 2px var(--white), 0 0 22px rgba(0, 229, 255, 0.65);
 }
 
 .cobalt-variant .core-shell {
@@ -479,17 +722,7 @@ dialog::backdrop {
   height: 5px;
   background: var(--cyan);
   display: block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.motion-paused) .hero-core {
-    animation: coreHover 3.2s ease-in-out infinite;
-  }
-}
-
-@keyframes coreHover {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+  transition: transform 0.08s linear;
 }
 
 .eyebrow-tag {
@@ -540,6 +773,13 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 10px;
+  transition: transform 0.2s var(--ease-out-expo), border-color 0.2s, background-color 0.2s;
+}
+
+.spec-cell:hover {
+  transform: translateY(-3px);
+  background: rgba(0, 43, 255, 0.16);
+  border-color: var(--cyan);
 }
 
 .spec-num {
@@ -565,7 +805,7 @@ dialog::backdrop {
   font-weight: 800;
   border: 1.5px solid var(--cyan);
   clip-path: var(--chamfer-sm);
-  transition: transform 0.12s, background-color 0.15s, color 0.15s;
+  transition: transform 0.14s var(--ease-out-expo), background-color 0.16s, color 0.16s, box-shadow 0.16s;
 }
 
 .action-btn.sm-pad {
@@ -582,15 +822,30 @@ dialog::backdrop {
 .primary-cobalt:hover {
   background: var(--cyan);
   color: #030b1c;
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--cobalt-bright);
 }
 
 .primary-cobalt:active {
   transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--cyan);
+}
+
+.btn-chevron {
+  display: inline-block;
+  transition: transform 0.18s var(--ease-spring);
+}
+
+.action-btn:hover .btn-chevron {
+  transform: translateX(4px);
 }
 
 html[dir="rtl"] .btn-chevron {
   transform: scaleX(-1);
-  display: inline-block;
+}
+
+html[dir="rtl"] .action-btn:hover .btn-chevron {
+  transform: scaleX(-1) translateX(4px);
 }
 
 /* Active Stage Header */
@@ -635,6 +890,12 @@ html[dir="rtl"] .btn-chevron {
   font-size: 0.84rem;
   color: var(--slate);
   font-weight: 700;
+  transition: color 0.18s, transform 0.18s;
+}
+
+.telemetry-readout.bump {
+  color: var(--cyan);
+  transform: scale(1.1);
 }
 
 .stage-heading {
@@ -660,10 +921,25 @@ html[dir="rtl"] .btn-chevron {
   width: 100%;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle-mount > * {
+    animation: boardMountIn 0.36s var(--ease-out-expo) both;
+  }
+  .puzzle-mount > *:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+}
+
+@keyframes boardMountIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 /* ==========================================================================
-   TACTICAL GRID BOARDS & VECTOR TOKENS (Stages 1, 3, 5, 6, 10)
+   TACTICAL GRID BOARDS & KINETIC GAMEPLAY FX (Stages 1, 3, 5, 6, 10)
    ========================================================================== */
 .board-grid {
+  position: relative;
   display: grid;
   gap: 5px;
   padding: 12px;
@@ -682,7 +958,7 @@ html[dir="rtl"] .btn-chevron {
   align-items: center;
   justify-content: center;
   user-select: none;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+  transition: background-color 0.18s, border-color 0.18s, transform 0.16s var(--ease-spring), box-shadow 0.18s;
 }
 
 .g-cell.wall-block {
@@ -705,7 +981,44 @@ html[dir="rtl"] .btn-chevron {
   border: 1.5px solid var(--cyan);
 }
 
-/* Grid Core Token (Sharp Diamond Core with Visor Eyes) */
+/* Cyan Momentum Wake Trail on Traversed Cells */
+@media (prefers-reduced-motion: no-preference) {
+  .g-cell.wake-trail::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: rgba(0, 229, 255, 0.38);
+    pointer-events: none;
+    animation: wakeFade 0.42s ease-out forwards;
+  }
+
+  .g-cell.deflect-spark {
+    animation: sparkPulse 0.38s ease-out;
+  }
+
+  .board-grid.board-recoil {
+    animation: tacticalShake 0.26s ease-out;
+  }
+}
+
+@keyframes wakeFade {
+  from { opacity: 0.9; transform: scale(0.92); }
+  to { opacity: 0; transform: scale(0.35); }
+}
+
+@keyframes sparkPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.9); background-color: rgba(0, 229, 255, 0.35); }
+  100% { box-shadow: 0 0 0 12px rgba(0, 229, 255, 0); }
+}
+
+@keyframes tacticalShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-6px); }
+  48% { transform: translateX(6px); }
+  74% { transform: translateX(-3px); }
+}
+
+/* Grid Core Token */
 .core-token {
   width: 72%;
   height: 72%;
@@ -716,7 +1029,8 @@ html[dir="rtl"] .btn-chevron {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 5;
+  z-index: 8;
+  will-change: transform;
 }
 
 .core-token.omega {
@@ -735,6 +1049,18 @@ html[dir="rtl"] .btn-chevron {
   height: 4px;
   background: #050914;
   display: block;
+}
+
+/* Floating Data Shard gentle pulse */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .shard-float {
+    animation: shardBob 2s ease-in-out infinite;
+  }
+}
+
+@keyframes shardBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2.5px) scale(1.08); }
 }
 
 /* Tactical D-Pad */
@@ -764,6 +1090,7 @@ html[dir="rtl"] .btn-chevron {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.14s, border-color 0.14s, transform 0.1s;
 }
 
 .dpad-btn:hover {
@@ -772,12 +1099,16 @@ html[dir="rtl"] .btn-chevron {
   border-color: var(--cyan);
 }
 
+.dpad-btn:active {
+  transform: scale(0.92);
+}
+
 .dpad-up { grid-column: 2; grid-row: 1; }
 .dpad-left { grid-column: 1; grid-row: 2; }
 .dpad-down { grid-column: 2; grid-row: 2; }
 .dpad-right { grid-column: 3; grid-row: 2; }
 
-/* Stage 3: Hybrid + / X Quantum Matrix */
+/* Stage 3: Hybrid + / X Quantum Matrix with Flip Shockwave */
 .q-node {
   width: clamp(50px, 12vw, 64px);
   height: clamp(50px, 12vw, 64px);
@@ -788,6 +1119,11 @@ html[dir="rtl"] .btn-chevron {
   font-size: 1.25rem;
   font-weight: 800;
   cursor: pointer;
+}
+
+.q-node:hover {
+  border-color: var(--cyan);
+  transform: scale(1.05);
 }
 
 .q-node.x-type {
@@ -801,6 +1137,18 @@ html[dir="rtl"] .btn-chevron {
   box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.55), 0 0 10px rgba(0, 43, 255, 0.6);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .q-node.node-flipped {
+    animation: qNodeFlip 0.32s var(--ease-spring);
+  }
+}
+
+@keyframes qNodeFlip {
+  0% { transform: scale(0.8) rotate(-12deg); }
+  60% { transform: scale(1.09) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
 /* Stage 5: Multi-Layer Lattice & Warp */
 .lat-cell {
   width: clamp(44px, 10.5vw, 56px);
@@ -810,6 +1158,32 @@ html[dir="rtl"] .btn-chevron {
 .lat-cell.void {
   background: transparent;
   border-color: rgba(255, 255, 255, 0.03);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lat-cell.just-collapsed::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1.5px solid var(--cyan);
+    background: rgba(0, 43, 255, 0.35);
+    animation: cellCollapse 0.36s ease-out forwards;
+    pointer-events: none;
+  }
+
+  .lat-cell.warp-burst {
+    animation: warpFlash 0.48s var(--ease-out-expo);
+  }
+}
+
+@keyframes cellCollapse {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.25) rotate(20deg); }
+}
+
+@keyframes warpFlash {
+  0% { box-shadow: 0 0 0 0 #00e5ff, inset 0 0 22px #ffffff; }
+  100% { box-shadow: 0 0 0 18px rgba(0, 229, 255, 0), inset 0 0 0 transparent; }
 }
 
 .lat-cell.layer-1 {
@@ -834,6 +1208,17 @@ html[dir="rtl"] .btn-chevron {
   box-shadow: inset 0 0 0 1.5px var(--cyan);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .lat-cell.adj-ready {
+    animation: adjBeacon 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes adjBeacon {
+  from { box-shadow: inset 0 0 0 1px rgba(0, 229, 255, 0.4); }
+  to { box-shadow: inset 0 0 0 2px #00e5ff, 0 0 8px rgba(0, 229, 255, 0.32); }
+}
+
 .lat-count {
   position: absolute;
   bottom: 2px;
@@ -844,7 +1229,7 @@ html[dir="rtl"] .btn-chevron {
   color: var(--cyan);
 }
 
-/* Stage 6: Dual-Beam Laser Optics */
+/* Stage 6: Dual-Beam Laser Optics with Flowing Plasma Rays */
 .optics-wrap {
   position: relative;
   direction: ltr;
@@ -863,7 +1248,8 @@ html[dir="rtl"] .btn-chevron {
 }
 
 .opt-cell.mirror-node:hover {
-  background: rgba(0, 229, 255, 0.2);
+  background: rgba(0, 229, 255, 0.24);
+  transform: scale(1.06);
 }
 
 .mirror-blade {
@@ -871,6 +1257,7 @@ html[dir="rtl"] .btn-chevron {
   height: 4px;
   background: var(--white);
   box-shadow: 0 0 8px var(--cyan);
+  transition: transform 0.24s var(--ease-spring);
 }
 
 .mirror-blade.slash { transform: rotate(-45deg); }
@@ -892,7 +1279,19 @@ html[dir="rtl"] .btn-chevron {
   z-index: 6;
 }
 
-/* Stage 8: 5 Coupled Crystalline Dials */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .beam-pulse-line {
+    stroke-dasharray: 16 14;
+    animation: laserFlow 0.75s linear infinite;
+  }
+}
+
+@keyframes laserFlow {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Stage 8: 5 Coupled Crystalline Dials (Smooth Continuous Spring Rotation) */
 .dials-bench {
   display: flex;
   flex-direction: column;
@@ -919,17 +1318,24 @@ html[dir="rtl"] .btn-chevron {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
+  transition: border-color 0.18s, background-color 0.18s, transform 0.18s var(--ease-spring), box-shadow 0.2s;
 }
 
 .dial-unit:hover, .dial-unit.coupled-highlight {
   border-color: var(--cyan);
-  background: rgba(0, 43, 255, 0.18);
+  background: rgba(0, 43, 255, 0.2);
+  transform: translateY(-3px);
 }
 
 .dial-unit.aligned {
   border-color: var(--cyan);
-  box-shadow: inset 0 0 14px rgba(0, 229, 255, 0.25);
+  box-shadow: inset 0 0 16px rgba(0, 229, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dial-unit.gear-pulsed {
+    animation: sparkPulse 0.35s ease-out;
+  }
 }
 
 .dial-id {
@@ -942,7 +1348,7 @@ html[dir="rtl"] .btn-chevron {
 .dial-wheel {
   width: 66px;
   height: 66px;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.36s var(--ease-spring);
 }
 
 .dial-deg {
@@ -952,7 +1358,7 @@ html[dir="rtl"] .btn-chevron {
 }
 
 /* ==========================================================================
-   DETECTIVE DOSSIER & FORENSIC WORKBENCH UI (Stages 2, 4, 7, 9)
+   DETECTIVE DOSSIER & FORENSIC WORKBENCH ANIMATIONS (Stages 2, 4, 7, 9)
    ========================================================================== */
 .dossier-shell {
   width: 100%;
@@ -976,12 +1382,20 @@ html[dir="rtl"] .btn-chevron {
   padding: 7px 14px;
   font-size: 0.84rem;
   font-weight: 700;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s, transform 0.14s;
+}
+
+.tab-btn:hover:not(.active) {
+  color: var(--white);
+  border-color: var(--cobalt-bright);
+  transform: translateY(-1px);
 }
 
 .tab-btn.active {
   background: var(--cobalt);
   border-color: var(--cyan);
   color: var(--white);
+  box-shadow: 0 2px 0 var(--cyan);
 }
 
 .evidence-pane {
@@ -989,6 +1403,30 @@ html[dir="rtl"] .btn-chevron {
   border: 1px solid var(--border-line);
   padding: 16px;
   min-height: 200px;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .evidence-pane .statement-card,
+  .evidence-pane .forensic-table tbody tr {
+    animation: dossierRowIn 0.3s var(--ease-out-expo) both;
+  }
+  .evidence-pane .statement-card:nth-child(2),
+  .evidence-pane .forensic-table tbody tr:nth-child(2) { animation-delay: 0.04s; }
+  .evidence-pane .statement-card:nth-child(3),
+  .evidence-pane .forensic-table tbody tr:nth-child(3) { animation-delay: 0.08s; }
+  .evidence-pane .statement-card:nth-child(4),
+  .evidence-pane .forensic-table tbody tr:nth-child(4) { animation-delay: 0.12s; }
+  .evidence-pane .statement-card:nth-child(5),
+  .evidence-pane .forensic-table tbody tr:nth-child(5) { animation-delay: 0.16s; }
+  .evidence-pane .forensic-table tbody tr:nth-child(6) { animation-delay: 0.2s; }
+  .evidence-pane .forensic-table tbody tr:nth-child(7) { animation-delay: 0.24s; }
+  .evidence-pane .forensic-table tbody tr:nth-child(8) { animation-delay: 0.28s; }
+}
+
+@keyframes dossierRowIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 .forensic-table {
@@ -1001,6 +1439,11 @@ html[dir="rtl"] .btn-chevron {
   border: 1px solid rgba(120, 155, 255, 0.16);
   padding: 8px 10px;
   text-align: start;
+  transition: background-color 0.15s;
+}
+
+.forensic-table tbody tr:hover td {
+  background: rgba(0, 43, 255, 0.14);
 }
 
 .forensic-table th {
@@ -1027,6 +1470,12 @@ html[dir="rtl"] .btn-chevron {
   padding: 10px 13px;
   font-size: 0.87rem;
   line-height: 1.65;
+  transition: border-color 0.16s, background-color 0.16s, transform 0.16s;
+}
+
+.statement-card:hover {
+  border-inline-start-color: var(--cyan);
+  background: #1a2134;
 }
 
 .statement-card strong {
@@ -1042,6 +1491,18 @@ html[dir="rtl"] .btn-chevron {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .verdict-panel.verdict-rejected {
+    border-color: var(--crimson);
+    animation: tacticalShake 0.3s ease-out;
+  }
+  .verdict-panel.verdict-accepted {
+    border-color: var(--cyan);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.35);
+  }
 }
 
 .verdict-grid {
@@ -1069,11 +1530,13 @@ html[dir="rtl"] .btn-chevron {
   padding: 8px 10px;
   font-size: 0.86rem;
   font-weight: 700;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .tac-select:focus, .tac-input:focus {
-  outline: 1.5px solid var(--cyan);
+  outline: none;
   border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.22);
 }
 
 .tac-input.code-box {
@@ -1095,7 +1558,7 @@ html[dir="rtl"] .btn-chevron {
   color: var(--cyan);
 }
 
-/* Stage Cleared Overlay */
+/* Stage Cleared Overlay Entrance */
 .win-overlay {
   position: absolute;
   inset: 0;
@@ -1106,6 +1569,33 @@ html[dir="rtl"] .btn-chevron {
   justify-content: center;
   padding: 24px;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .win-overlay:not([hidden]) {
+    animation: fadeOverlayIn 0.24s ease-out both;
+  }
+  .win-overlay:not([hidden]) .win-card {
+    animation: winCardPop 0.38s var(--ease-spring) both;
+  }
+  .win-overlay:not([hidden]) .win-card svg {
+    animation: emblemLockSpin 0.65s var(--ease-out-expo) both;
+  }
+}
+
+@keyframes fadeOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes winCardPop {
+  from { opacity: 0; transform: translateY(18px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes emblemLockSpin {
+  from { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+  to { transform: rotate(0deg) scale(1); opacity: 1; }
 }
 
 .win-card {
@@ -1134,7 +1624,7 @@ html[dir="rtl"] .btn-chevron {
 }
 
 /* ==========================================================================
-   GRAND FINALE ("Happy Birthday Thuner") — Sharp Electric Blue Graphic Poster
+   GRAND FINALE ("Happy Birthday Thuner") — Poster & Monolith Animations
    ========================================================================== */
 .finale-inner {
   text-align: center;
@@ -1149,7 +1639,20 @@ html[dir="rtl"] .btn-chevron {
   margin-bottom: 14px;
 }
 
-/* Inverted Graphic Cut Banner inspired by Reference Image 2 */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .finale-emblem {
+    animation: haloOrbit 24s linear infinite;
+  }
+  .finale-inner > * {
+    animation: staggerRise 0.52s var(--ease-out-expo) both;
+  }
+  .finale-inner > *:nth-child(2) { animation-delay: 0.08s; }
+  .finale-inner > *:nth-child(3) { animation-delay: 0.16s; }
+  .finale-inner > *:nth-child(4) { animation-delay: 0.24s; }
+  .finale-inner > *:nth-child(5) { animation-delay: 0.32s; }
+  .finale-inner > *:nth-child(6) { animation-delay: 0.4s; }
+}
+
 .bday-banner-slice {
   display: inline-block;
   position: relative;
@@ -1159,6 +1662,30 @@ html[dir="rtl"] .btn-chevron {
   box-shadow: 7px 7px 0 var(--cyan);
   margin: 6px 0 18px;
   clip-path: var(--chamfer-lg);
+  overflow: hidden;
+}
+
+.bday-banner-slice::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-22deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-paused) .bday-banner-slice::after {
+    animation: bannerSheen 4.8s var(--ease-out-expo) infinite;
+  }
+}
+
+@keyframes bannerSheen {
+  0%, 35% { left: -120%; }
+  75%, 100% { left: 165%; }
 }
 
 .bday-display {
@@ -1198,6 +1725,11 @@ html[dir="rtl"] .btn-chevron {
   flex-direction: column;
   align-items: center;
   cursor: pointer;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.cyber-cake:hover {
+  transform: translateY(-3px);
 }
 
 .plasma-candles {
@@ -1225,12 +1757,12 @@ html[dir="rtl"] .btn-chevron {
   background: var(--cyan);
   border: 2px solid var(--white);
   box-shadow: 0 0 14px var(--cyan);
-  transition: opacity 0.2s, transform 0.2s;
+  transition: opacity 0.24s, transform 0.24s var(--ease-out-expo);
 }
 
 .candle:not(.lit) .flame {
   opacity: 0;
-  transform: translateX(-50%) rotate(45deg) scale(0.2);
+  transform: translateX(-50%) translateY(-12px) rotate(45deg) scale(0.15);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1241,7 +1773,7 @@ html[dir="rtl"] .btn-chevron {
 
 @keyframes shardPulse {
   from { transform: translateX(-50%) rotate(45deg) scale(0.92); }
-  to { transform: translateX(-50%) rotate(45deg) scale(1.14); }
+  to { transform: translateX(-50%) rotate(45deg) scale(1.16); }
 }
 
 .monolith-tier {
@@ -1318,7 +1850,7 @@ html[dir="rtl"] .btn-chevron {
   gap: 10px;
 }
 
-/* Modal Interiors */
+/* Modal Interiors & Staggered Archive Items */
 .modal-frame {
   padding: 24px;
 }
@@ -1344,6 +1876,12 @@ html[dir="rtl"] .btn-chevron {
   font-size: 0.87rem;
   line-height: 1.75;
   color: var(--white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .solution-drawer:not([hidden]) {
+    animation: staggerRise 0.28s var(--ease-out-expo) both;
+  }
 }
 
 .modal-footer {
@@ -1378,11 +1916,24 @@ html[dir="rtl"] .btn-chevron {
   font-size: 0.84rem;
   font-weight: 700;
   text-align: start;
+  transition: background-color 0.16s, border-color 0.16s, transform 0.16s var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] .archive-item {
+    animation: dossierRowIn 0.28s var(--ease-out-expo) both;
+    animation-delay: calc(var(--stagger-i, 0) * 26ms);
+  }
 }
 
 .archive-item:hover:not(:disabled) {
   background: var(--cobalt);
   border-color: var(--cyan);
+  transform: translateX(-3px);
+}
+
+html[dir="ltr"] .archive-item:hover:not(:disabled) {
+  transform: translateX(3px);
 }
 
 .archive-item:disabled {

@@ -1,5 +1,5 @@
 // 10 Hardcore Spatial, Optical, Algebraic & Forensic Detective Engines
-// Zero Emojis — 100% Custom Vector Geometry & Multi-Constraint Deduction
+// Full Kinetic Gameplay Animations (WAAPI Waypoint Glides, Wake Trails, Spring Gears, Flowing Lasers)
 
 import { sound } from './audio.js';
 
@@ -8,7 +8,7 @@ function coreTokenHTML(isOmega = false) {
 }
 
 function shardSVG() {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="#00e5ff" stroke="#ffffff" stroke-width="1.6"/></svg>`;
+  return `<svg class="shard-float" width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="#00e5ff" stroke="#ffffff" stroke-width="1.6"/></svg>`;
 }
 
 function socketSVG(color = '#00e5ff') {
@@ -27,6 +27,51 @@ function dpadHTML(extraHTML = '') {
       ${extraHTML}
     </div>
   `;
+}
+
+function canAnimate(isMotionPaused) {
+  if (typeof isMotionPaused === 'function' && isMotionPaused()) return false;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+  return true;
+}
+
+function pulseClass(el, cls, ms = 340) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), ms);
+}
+
+function animateTokenWaypoints(boardEl, cols, tokenEl, waypoints, isMotionPaused) {
+  if (!tokenEl || waypoints.length < 2 || !canAnimate(isMotionPaused)) return;
+  const cells = boardEl.children;
+  const destIdx = waypoints[waypoints.length - 1][0] * cols + waypoints[waypoints.length - 1][1];
+  const destCell = cells[destIdx];
+  if (!destCell) return;
+  const destRect = destCell.getBoundingClientRect();
+  if (destRect.width === 0) return;
+
+  const keyframes = waypoints.map(([r, c]) => {
+    const cell = cells[r * cols + c];
+    const rect = cell ? cell.getBoundingClientRect() : destRect;
+    const dx = rect.left - destRect.left;
+    const dy = rect.top - destRect.top;
+    return { transform: `translate(${dx}px, ${dy}px) rotate(45deg)` };
+  });
+
+  const dur = Math.min(340, Math.max(110, (waypoints.length - 1) * 34));
+  tokenEl.animate(keyframes, {
+    duration: dur,
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
+  });
+}
+
+function burstAtElement(fx, el, count = 18) {
+  if (!fx || !el) return;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0) return;
+  fx.burst(count, (r.left + r.width / 2) / window.innerWidth, (r.top + r.height / 2) / window.innerHeight);
 }
 
 function bindGridControls(boardEl, mountEl, onDir) {
@@ -71,7 +116,7 @@ function bindGridControls(boardEl, mountEl, onDir) {
    STAGE 01: Vector Refraction (9x9 Momentum + 45° Deflectors + Phase Gates)
    Verified 19-move optimal solution, 0 softlocks
    ========================================================================= */
-function mountStage1({ mount, onMove, onWin }) {
+function mountStage1({ mount, onMove, onWin, fx, isMotionPaused }) {
   const GRID = [
     '.#\\.#....',
     '#S...#/..',
@@ -92,13 +137,24 @@ function mountStage1({ mount, onMove, onWin }) {
   `;
   const board = mount.querySelector('#s1-board');
 
-  function render() {
+  function render(trail = [], sparks = new Set()) {
     board.innerHTML = '';
+    const trailIndex = new Map();
+    trail.slice(0, -1).forEach(([tr, tc], idx) => trailIndex.set(`${tr},${tc}`, idx));
+
     for (let r = 0; r < R; r++) {
       for (let c = 0; c < C; c++) {
         const ch = GRID[r][c];
+        const key = `${r},${c}`;
         const cell = document.createElement('div');
         cell.className = 'g-cell';
+
+        if (trailIndex.has(key) && canAnimate(isMotionPaused)) {
+          cell.classList.add('wake-trail');
+        }
+        if (sparks.has(key) && canAnimate(isMotionPaused)) {
+          cell.classList.add('deflect-spark');
+        }
 
         if (ch === '#') {
           cell.classList.add('wall-block');
@@ -129,6 +185,11 @@ function mountStage1({ mount, onMove, onWin }) {
         board.appendChild(cell);
       }
     }
+
+    if (trail.length > 1) {
+      const tokenEl = board.querySelector('.core-token');
+      animateTokenWaypoints(board, C, tokenEl, trail, isMotionPaused);
+    }
   }
 
   function move(dirName) {
@@ -139,7 +200,10 @@ function mountStage1({ mount, onMove, onWin }) {
     const BSLASH = { 0: 3, 3: 0, 2: 1, 1: 2 };
 
     let r = pr, c = pc, d = dMap[dirName], ph = phase, mk = mask;
-    let steps = 0, moved = false, gotShard = false;
+    let steps = 0, moved = false;
+    const waypoints = [[pr, pc]];
+    const sparks = new Set();
+    const shardCoords = [];
 
     while (steps < 50) {
       steps++;
@@ -152,28 +216,49 @@ function mountStage1({ mount, onMove, onWin }) {
       r = nr;
       c = nc;
       moved = true;
-      if (ch === '1' && !(mk & 1)) { mk |= 1; gotShard = true; }
-      else if (ch === '2' && !(mk & 2)) { mk |= 2; gotShard = true; }
-      else if (ch === 'T') { ph ^= 1; }
-      else if (ch === '/') { d = SLASH[d]; }
-      else if (ch === '\\') { d = BSLASH[d]; }
-      else if (ch === 'G' && mk === 3) { break; }
+      waypoints.push([r, c]);
+
+      if (ch === '1' && !(mk & 1)) {
+        mk |= 1;
+        sparks.add(`${r},${c}`);
+        shardCoords.push([r, c]);
+      } else if (ch === '2' && !(mk & 2)) {
+        mk |= 2;
+        sparks.add(`${r},${c}`);
+        shardCoords.push([r, c]);
+      } else if (ch === 'T') {
+        ph ^= 1;
+        sparks.add(`${r},${c}`);
+      } else if (ch === '/') {
+        d = SLASH[d];
+        sparks.add(`${r},${c}`);
+      } else if (ch === '\\') {
+        d = BSLASH[d];
+        sparks.add(`${r},${c}`);
+      } else if (ch === 'G' && mk === 3) {
+        break;
+      }
     }
 
     if (!moved) {
       sound.playError();
+      pulseClass(board, 'board-recoil', 280);
       return;
     }
 
     pr = r; pc = c; phase = ph; mask = mk;
-    if (gotShard) sound.playShard();
+    if (shardCoords.length > 0) sound.playShard();
     else sound.playSlide();
     onMove();
-    render();
+    render(waypoints, sparks);
+
+    shardCoords.forEach(([sr, sc]) => {
+      burstAtElement(fx, board.children[sr * C + sc], 18);
+    });
 
     if (GRID[pr][pc] === 'G' && mask === 3) {
       won = true;
-      setTimeout(onWin, 260);
+      setTimeout(onWin, 320);
     }
   }
 
@@ -183,9 +268,8 @@ function mountStage1({ mount, onMove, onWin }) {
 
 /* =========================================================================
    STAGE 02: Forensic Case 01 — Server Room Breach
-   Unique solution out of 200 triples: Culprit=Elsa, Cloned=Kian, Log=L6
    ========================================================================= */
-function mountStage2({ mount, onMove, onWin, lang }) {
+function mountStage2({ mount, onMove, onWin, lang, fx }) {
   const isEn = lang === 'en';
   let activeTab = 0;
   let lockedUntil = 0;
@@ -268,7 +352,7 @@ function mountStage2({ mount, onMove, onWin, lang }) {
         ${tabs.map((t, i) => `<button type="button" class="tab-btn ${i === 0 ? 'active' : ''}" data-tab="${i}">${t}</button>`).join('')}
       </div>
       <div class="evidence-pane" id="s2-pane">${paneHTML[0]}</div>
-      <div class="verdict-panel">
+      <div class="verdict-panel" id="s2-vpanel">
         <div class="verdict-grid">
           <div class="field-group">
             <label for="s2-culprit">${isEn ? 'Primary Culprit' : 'سارق اصلی'}</label>
@@ -293,6 +377,8 @@ function mountStage2({ mount, onMove, onWin, lang }) {
     </div>
   `;
 
+  const vpanel = mount.querySelector('#s2-vpanel');
+
   mount.querySelectorAll('#s2-tabs .tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTab = Number(btn.dataset.tab);
@@ -312,19 +398,23 @@ function mountStage2({ mount, onMove, onWin, lang }) {
 
     if (!c || !co || !lg) {
       sound.playError();
+      pulseClass(vpanel, 'verdict-rejected', 320);
       fb.textContent = isEn ? 'Complete all three fields before submitting.' : 'هر سه بخش حکم را مشخص کن.';
       return;
     }
 
     onMove();
     if (c === 'Elsa' && co === 'Kian' && lg === 'L6') {
+      vpanel.classList.add('verdict-accepted');
       fb.className = 'feedback-line ok';
       fb.textContent = isEn ? 'VERIFIED // Timeline & alibi contradiction confirmed.' : 'تأیید شد // تناقض زمانی و هویت سارق اثبات گشت.';
       sound.playShard();
-      setTimeout(onWin, 320);
+      burstAtElement(fx, vpanel, 26);
+      setTimeout(onWin, 340);
     } else {
       sound.playError();
-      lockedUntil = Date.now() + 2000;
+      pulseClass(vpanel, 'verdict-rejected', 320);
+      lockedUntil = Date.now() + 1800;
       fb.className = 'feedback-line';
       fb.textContent = isEn
         ? 'CONTRADICTION // That hypothesis violates transit times or corroborated innocent statements.'
@@ -337,9 +427,8 @@ function mountStage2({ mount, onMove, onWin, lang }) {
 
 /* =========================================================================
    STAGE 03: Polarity Matrix 5x5 (Hybrid Orthogonal + & Diagonal X Operators)
-   Verified unique 10-tap solution
    ========================================================================= */
-function mountStage3({ mount, onMove, onWin }) {
+function mountStage3({ mount, onMove, onWin, isMotionPaused }) {
   const INIT = [
     [0, 0, 1, 0, 1],
     [0, 1, 0, 0, 0],
@@ -358,31 +447,40 @@ function mountStage3({ mount, onMove, onWin }) {
     const deltas = isX
       ? [[0, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]]
       : [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+    const affected = new Set();
     deltas.forEach(([dr, dc]) => {
       const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) grid[nr][nc] ^= 1;
+      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) {
+        grid[nr][nc] ^= 1;
+        affected.add(`${nr},${nc}`);
+      }
     });
+    return affected;
   }
 
-  function render() {
+  function render(flippedSet = new Set()) {
     board.innerHTML = '';
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 5; c++) {
         const isX = r === c || r + c === 4;
+        const key = `${r},${c}`;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `g-cell q-node ${isX ? 'x-type' : ''} ${grid[r][c] ? 'active-lit' : ''}`;
+        if (flippedSet.has(key) && canAnimate(isMotionPaused)) {
+          btn.classList.add('node-flipped');
+        }
         btn.textContent = isX ? '×' : '+';
         btn.setAttribute('aria-label', `Node ${r + 1},${c + 1} (${isX ? 'Diagonal' : 'Orthogonal'})`);
         btn.addEventListener('click', () => {
           if (won) return;
-          toggle(r, c);
+          const affected = toggle(r, c);
           sound.playClick(grid[r][c] ? 680 : 440);
           onMove();
-          render();
+          render(affected);
           if (grid.every((row) => row.every((v) => v === 1))) {
             won = true;
-            setTimeout(onWin, 280);
+            setTimeout(onWin, 300);
           }
         });
         board.appendChild(btn);
@@ -395,13 +493,11 @@ function mountStage3({ mount, onMove, onWin }) {
 }
 
 /* =========================================================================
-   STAGE 04: Forensic Case 02 — Floor 12 Table (5-Seat Zebra Timeline Matrix)
-   Unique solution out of 1,728,000 permutations!
+   STAGE 04: Forensic Case 02 — Floor 12 Table
    ========================================================================= */
-function mountStage4({ mount, onMove, onWin, lang }) {
+function mountStage4({ mount, onMove, onWin, lang, fx }) {
   const isEn = lang === 'en';
   let tab = 0;
-  // Persistent scratchpad notes across tab switches!
   const notesTime = ['', '', '', '', ''];
   const notesDrink = ['', '', '', '', ''];
 
@@ -450,7 +546,7 @@ function mountStage4({ mount, onMove, onWin, lang }) {
       </div>
       <div class="evidence-pane" id="s4-pane"></div>
 
-      <div class="verdict-panel">
+      <div class="verdict-panel" id="s4-vpanel">
         <div class="verdict-grid" style="grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));">
           ${[1, 2, 3, 4, 5].map((s) => `
             <div class="field-group">
@@ -480,6 +576,7 @@ function mountStage4({ mount, onMove, onWin, lang }) {
   `;
 
   const pane = mount.querySelector('#s4-pane');
+  const vpanel = mount.querySelector('#s4-vpanel');
 
   function renderPane() {
     if (tab === 0) {
@@ -545,6 +642,7 @@ function mountStage4({ mount, onMove, onWin, lang }) {
 
     if (seats.some((s) => !s) || !culp || !ct) {
       sound.playError();
+      pulseClass(vpanel, 'verdict-rejected', 320);
       fb.textContent = isEn ? 'Assign all 5 seats plus culprit identity & arrival time.' : 'هر ۵ صندلی، هویت مجرم و ساعت ورودش را کامل مشخص کن.';
       return;
     }
@@ -552,12 +650,15 @@ function mountStage4({ mount, onMove, onWin, lang }) {
     onMove();
     const exactSeats = ['Farhad', 'Mona', 'Sayeh', 'Raha', 'Bahram'];
     if (seats.every((s, idx) => s === exactSeats[idx]) && culp === 'Sayeh' && ct === '20:15') {
+      vpanel.classList.add('verdict-accepted');
       fb.className = 'feedback-line ok';
       fb.textContent = isEn ? 'RECONSTRUCTION LOCKED // Full timeline verified.' : 'بازسازی کامل تأیید شد // مجرم پرونده شناسایی گشت.';
       sound.playShard();
-      setTimeout(onWin, 320);
+      burstAtElement(fx, vpanel, 26);
+      setTimeout(onWin, 340);
     } else {
       sound.playError();
+      pulseClass(vpanel, 'verdict-rejected', 320);
       fb.className = 'feedback-line';
       fb.textContent = isEn
         ? 'MISMATCH // One or more seat positions, culprit identity, or arrival time conflicts with the 9 clues.'
@@ -571,9 +672,8 @@ function mountStage4({ mount, onMove, onWin, lang }) {
 
 /* =========================================================================
    STAGE 05: Collapse & Slip-Gate (6x6 Multi-Layer + Quantum Warp Pair)
-   Verified 28-step path with 3x Hub and Paired Slip-Gates W1(1,4)<->W2(4,1)
    ========================================================================= */
-function mountStage5({ mount, onMove, onWin, lang }) {
+function mountStage5({ mount, onMove, onWin, lang, fx, isMotionPaused }) {
   const isEn = lang === 'en';
   const INIT = [
     [1, 1, 1, 1, 0, 0],
@@ -604,6 +704,7 @@ function mountStage5({ mount, onMove, onWin, lang }) {
     if (Math.abs(nr - pr) + Math.abs(nc - pc) !== 1) return;
     if (nr < 0 || nr >= 6 || nc < 0 || nc >= 6 || g[nr][nc] <= 0) {
       sound.playError();
+      pulseClass(board, 'board-recoil', 260);
       return;
     }
 
@@ -611,20 +712,26 @@ function mountStage5({ mount, onMove, onWin, lang }) {
     const isW2 = nr === W2[0] && nc === W2[1];
     if ((isW1 && g[W2[0]][W2[1]] <= 0) || (isW2 && g[W1[0]][W1[1]] <= 0)) {
       sound.playError();
+      pulseClass(board, 'board-recoil', 260);
       return;
     }
 
+    const oldR = pr, oldC = pc;
+    const vacatedCollapsed = g[oldR][oldC] === 0;
     hist.push({ pr, pc, snap: g.map((row) => [...row]) });
 
+    let warped = false;
     if (isW1) {
       g[W1[0]][W1[1]] -= 1;
       g[W2[0]][W2[1]] -= 1;
       pr = W2[0]; pc = W2[1];
+      warped = true;
       sound.playShard();
     } else if (isW2) {
       g[W2[0]][W2[1]] -= 1;
       g[W1[0]][W1[1]] -= 1;
       pr = W1[0]; pc = W1[1];
+      warped = true;
       sound.playShard();
     } else {
       g[nr][nc] -= 1;
@@ -633,13 +740,21 @@ function mountStage5({ mount, onMove, onWin, lang }) {
     }
 
     onMove();
-    render();
+    render({
+      from: [oldR, oldC],
+      collapsedKey: vacatedCollapsed ? `${oldR},${oldC}` : null,
+      warped
+    });
+
+    if (warped) {
+      burstAtElement(fx, board.children[pr * 6 + pc], 20);
+    }
 
     const rem = g.reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0);
     if (rem === 0 && pr === GOAL[0] && pc === GOAL[1]) {
       won = true;
       msg.textContent = '';
-      setTimeout(onWin, 260);
+      setTimeout(onWin, 280);
       return;
     }
 
@@ -647,16 +762,16 @@ function mountStage5({ mount, onMove, onWin, lang }) {
       const rr = pr + dr, cc = pc + dc;
       return rr >= 0 && rr < 6 && cc >= 0 && cc < 6 && g[rr][cc] > 0;
     });
-    const remNodes = rem;
-    msg.textContent = !canStep && remNodes > 0
-      ? (isEn ? `Dead end (${remNodes} charges remaining) — press Undo or Reset.` : `بن‌بست (${remNodes} ظرفیت باقی‌مانده) — بازگشت یا بازنشانی را بزن.`)
+    msg.textContent = !canStep && rem > 0
+      ? (isEn ? `Dead end (${rem} charges remaining) — press Undo or Reset.` : `بن‌بست (${rem} ظرفیت باقی‌مانده) — بازگشت یا بازنشانی را بزن.`)
       : '';
   }
 
-  function render() {
+  function render(anim = null) {
     board.innerHTML = '';
     for (let r = 0; r < 6; r++) {
       for (let c = 0; c < 6; c++) {
+        const key = `${r},${c}`;
         const cell = document.createElement('div');
         cell.className = 'g-cell lat-cell';
         const isCur = r === pr && c === pc;
@@ -666,6 +781,9 @@ function mountStage5({ mount, onMove, onWin, lang }) {
 
         if (vis <= 0) {
           cell.classList.add('void');
+          if (anim?.collapsedKey === key && canAnimate(isMotionPaused)) {
+            cell.classList.add('just-collapsed');
+          }
         } else {
           cell.classList.add(`layer-${Math.min(3, vis)}`);
           if (!isCur && g[r][c] > 0 && Math.abs(r - pr) + Math.abs(c - pc) === 1) {
@@ -681,12 +799,32 @@ function mountStage5({ mount, onMove, onWin, lang }) {
           }
         }
 
+        if (anim?.warped && isWarp && canAnimate(isMotionPaused)) {
+          cell.classList.add('warp-burst');
+        }
+
         if (isCur) {
           cell.innerHTML += coreTokenHTML(false);
         }
 
         cell.addEventListener('click', () => stepTo(r, c));
         board.appendChild(cell);
+      }
+    }
+
+    if (anim && canAnimate(isMotionPaused)) {
+      const tokenEl = board.querySelector('.core-token');
+      if (anim.warped && tokenEl) {
+        tokenEl.animate(
+          [
+            { transform: 'rotate(225deg) scale(0.15)', opacity: 0.2 },
+            { transform: 'rotate(45deg) scale(1.12)', opacity: 1 },
+            { transform: 'rotate(45deg) scale(1)', opacity: 1 }
+          ],
+          { duration: 300, easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)' }
+        );
+      } else if (anim.from && tokenEl) {
+        animateTokenWaypoints(board, 6, tokenEl, [anim.from, [pr, pc]], isMotionPaused);
       }
     }
   }
@@ -709,14 +847,11 @@ function mountStage5({ mount, onMove, onWin, lang }) {
 }
 
 /* =========================================================================
-   STAGE 06: Dual-Beam Interference Optics (7x7 Cobalt + Cyan + Splitters)
-   Verified 1 UNIQUE solution out of 2,048 mirror states!
+   STAGE 06: Dual-Beam Interference Optics (Persistent DOM + Flowing Lasers)
    ========================================================================= */
 function mountStage6({ mount, onMove, onWin }) {
   const N = 7;
   const MIRRORS = [[2,1],[0,1],[0,6],[4,6],[3,3],[3,5],[1,2],[1,5],[4,0],[6,0],[6,5]];
-  // Unique winning state: ['/', '/', '\\', '/', '\\', '\\', '/', '\\', '/', '\\', '/']
-  // Start scrambled across 8 mirrors!
   const mState = ['\\', '/', '/', '\\', '/', '\\', '\\', '/', '\\', '/', '\\'];
   const WALLS = new Set(['2,4', '5,3']);
   const FB = '2,3', FC = '2,2';
@@ -732,6 +867,53 @@ function mountStage6({ mount, onMove, onWin }) {
   `;
   const board = mount.querySelector('#s6-board');
   const svg = mount.querySelector('#s6-svg');
+
+  // Build persistent grid cells once so mirror blades smoothly transition 90°!
+  const mirrorBlades = [];
+  const targetEls = {};
+
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const key = `${r},${c}`;
+      const mIdx = MIRRORS.findIndex(([mr, mc]) => mr === r && mc === c);
+      const el = document.createElement(mIdx >= 0 ? 'button' : 'div');
+      if (mIdx >= 0) el.type = 'button';
+      el.className = `g-cell opt-cell ${mIdx >= 0 ? 'mirror-node' : ''}`;
+
+      if (key === '2,0') {
+        el.style.background = '#002bff';
+        el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.7rem;font-weight:900;color:#fff;">E:B→</span>`;
+      } else if (key === '5,2') {
+        el.style.background = '#007ea7';
+        el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.7rem;font-weight:900;color:#00e5ff;">E:C↑</span>`;
+      } else if (WALLS.has(key)) {
+        el.classList.add('wall-block');
+      } else if (key === SP1 || key === SP2) {
+        el.innerHTML = `<div class="splitter-blade" title="Beam Splitter"></div>`;
+      } else if (key === FB) {
+        el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:#4d79ff;border:1px solid #2955ff;padding:1px 3px;">[B]</span>`;
+      } else if (key === FC) {
+        el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:#00e5ff;border:1px solid #00e5ff;padding:1px 3px;">[C]</span>`;
+      } else if (key === TB || key === TC || key === TW) {
+        targetEls[key] = el;
+      } else if (mIdx >= 0) {
+        const blade = document.createElement('div');
+        blade.className = `mirror-blade ${mState[mIdx] === '/' ? 'slash' : 'bslash'}`;
+        el.appendChild(blade);
+        mirrorBlades[mIdx] = blade;
+        el.addEventListener('click', () => {
+          if (won) return;
+          mState[mIdx] = mState[mIdx] === '/' ? '\\' : '/';
+          blade.className = `mirror-blade ${mState[mIdx] === '/' ? 'slash' : 'bslash'}`;
+          pulseClass(el, 'deflect-spark', 320);
+          sound.playClick(600);
+          onMove();
+          updateBeams();
+        });
+      }
+      board.appendChild(el);
+    }
+  }
 
   function traceColor(color, sr, sc, sd) {
     const mMap = new Map();
@@ -781,7 +963,7 @@ function mountStage6({ mount, onMove, onWin }) {
     return { segs, hits };
   }
 
-  function render() {
+  function updateBeams() {
     const resB = traceColor('B', 2, 0, 1);
     const resC = traceColor('C', 5, 2, 0);
     const okTB = resB.hits.has(TB);
@@ -789,56 +971,19 @@ function mountStage6({ mount, onMove, onWin }) {
     const okTW = resB.hits.has(TW) && resC.hits.has(TW);
     const complete = okTB && okTC && okTW;
 
-    board.innerHTML = '';
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        const key = `${r},${c}`;
-        const mIdx = MIRRORS.findIndex(([mr, mc]) => mr === r && mc === c);
-        const el = document.createElement(mIdx >= 0 ? 'button' : 'div');
-        if (mIdx >= 0) el.type = 'button';
-        el.className = `g-cell opt-cell ${mIdx >= 0 ? 'mirror-node' : ''}`;
+    targetEls[TB].innerHTML = socketSVG(okTB ? '#3d6bff' : '#3a455e');
+    targetEls[TC].innerHTML = socketSVG(okTC ? '#00e5ff' : '#3a455e');
+    targetEls[TW].style.border = okTW ? '2px solid #ffffff' : '1.5px dashed #7f8ea8';
+    targetEls[TW].innerHTML = socketSVG(okTW ? '#ffffff' : '#6c7a96');
 
-        if (key === '2,0') {
-          el.style.background = '#002bff';
-          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.7rem;font-weight:900;color:#fff;">E:B→</span>`;
-        } else if (key === '5,2') {
-          el.style.background = '#007ea7';
-          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.7rem;font-weight:900;color:#00e5ff;">E:C↑</span>`;
-        } else if (WALLS.has(key)) {
-          el.classList.add('wall-block');
-        } else if (key === SP1 || key === SP2) {
-          el.innerHTML = `<div class="splitter-blade" title="Beam Splitter"></div>`;
-        } else if (key === FB) {
-          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:#4d79ff;border:1px solid #2955ff;padding:1px 3px;">[B]</span>`;
-        } else if (key === FC) {
-          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:#00e5ff;border:1px solid #00e5ff;padding:1px 3px;">[C]</span>`;
-        } else if (key === TB) {
-          el.innerHTML = socketSVG(okTB ? '#3d6bff' : '#3a455e');
-        } else if (key === TC) {
-          el.innerHTML = socketSVG(okTC ? '#00e5ff' : '#3a455e');
-        } else if (key === TW) {
-          el.style.border = okTW ? '2px solid #ffffff' : '1.5px dashed #7f8ea8';
-          el.innerHTML = socketSVG(okTW ? '#ffffff' : '#6c7a96');
-        } else if (mIdx >= 0) {
-          el.innerHTML = `<div class="mirror-blade ${mState[mIdx] === '/' ? 'slash' : 'bslash'}"></div>`;
-          el.addEventListener('click', () => {
-            if (won) return;
-            mState[mIdx] = mState[mIdx] === '/' ? '\\' : '/';
-            sound.playClick(600);
-            onMove();
-            render();
-          });
-        }
-        board.appendChild(el);
-      }
-    }
-
-    const linesB = resB.segs.map(([x1, y1, x2, y2]) =>
-      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2b59ff" stroke-width="10" stroke-linecap="round" opacity="0.85"/>`
-    ).join('');
-    const linesC = resC.segs.map(([x1, y1, x2, y2]) =>
-      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#00e5ff" stroke-width="6" stroke-linecap="round" opacity="0.92"/>`
-    ).join('');
+    const linesB = resB.segs.map(([x1, y1, x2, y2]) => `
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f4dff" stroke-width="11" stroke-linecap="round" opacity="0.55"/>
+      <line class="beam-pulse-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#88a8ff" stroke-width="4" stroke-linecap="round"/>
+    `).join('');
+    const linesC = resC.segs.map(([x1, y1, x2, y2]) => `
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#00e5ff" stroke-width="7" stroke-linecap="round" opacity="0.58"/>
+      <line class="beam-pulse-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+    `).join('');
     svg.innerHTML = `${linesB}${linesC}`;
 
     if (complete && !won) {
@@ -848,15 +993,14 @@ function mountStage6({ mount, onMove, onWin }) {
     }
   }
 
-  render();
+  updateBeams();
   return () => {};
 }
 
 /* =========================================================================
    STAGE 07: Forensic Case 03 — Midnight Dispatch Cryptanalysis
-   3 Linked Artifacts -> Unique 6-Char Key: B7-5A-64
    ========================================================================= */
-function mountStage7({ mount, onMove, onWin, lang }) {
+function mountStage7({ mount, onMove, onWin, lang, fx }) {
   const isEn = lang === 'en';
   let tab = 0;
 
@@ -951,7 +1095,7 @@ function mountStage7({ mount, onMove, onWin, lang }) {
         ${tabs.map((t, i) => `<button type="button" class="tab-btn ${i===0?'active':''}" data-t="${i}">${t}</button>`).join('')}
       </div>
       <div class="evidence-pane" id="s7-pane">${panes[0]}</div>
-      <div class="verdict-panel">
+      <div class="verdict-panel" id="s7-vpanel">
         <div style="display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;flex-wrap:wrap;">
           <input id="s7-p1" class="tac-input code-box" maxlength="2" placeholder="XX" style="width:74px;" aria-label="Segment 1"/>
           <span style="font-family:var(--font-mono);color:var(--cyan);font-weight:800;">—</span>
@@ -966,6 +1110,8 @@ function mountStage7({ mount, onMove, onWin, lang }) {
       </div>
     </div>
   `;
+
+  const vpanel = mount.querySelector('#s7-vpanel');
 
   mount.querySelectorAll('#s7-tabs .tab-btn').forEach((b) => {
     b.addEventListener('click', () => {
@@ -985,12 +1131,15 @@ function mountStage7({ mount, onMove, onWin, lang }) {
     onMove();
     const ok1 = p1 === 'B7', ok2 = p2 === '5A', ok3 = p3 === '64';
     if (ok1 && ok2 && ok3) {
+      vpanel.classList.add('verdict-accepted');
       fb.className = 'feedback-line ok';
       fb.textContent = isEn ? 'KEY ACCEPTED // B7-5A-64' : 'کلید مخابراتی پذیرفته شد // B7-5A-64';
       sound.playShard();
-      setTimeout(onWin, 300);
+      burstAtElement(fx, vpanel, 26);
+      setTimeout(onWin, 320);
     } else {
       sound.playError();
+      pulseClass(vpanel, 'verdict-rejected', 320);
       const matched = [ok1, ok2, ok3].filter(Boolean).length;
       fb.className = 'feedback-line';
       fb.textContent = isEn
@@ -1003,8 +1152,7 @@ function mountStage7({ mount, onMove, onWin, lang }) {
 }
 
 /* =========================================================================
-   STAGE 08: Five-Ring Resonance Lock (Full-Rank Mod-4 Coupled Gears)
-   Spans all 1,024 states — Unique 11-click solution: [2, 3, 2, 1, 3]
+   STAGE 08: Five-Ring Resonance Lock (Persistent DOM + Smooth Spring Spin)
    ========================================================================= */
 function mountStage8({ mount, onMove, onWin, lang }) {
   const isEn = lang === 'en';
@@ -1016,7 +1164,9 @@ function mountStage8({ mount, onMove, onWin, lang }) {
     [2, 1, 0, 1, 1]
   ];
   const NAMES = ['I', 'II', 'III', 'IV', 'V'];
-  const angles = [2, 1, 2, 2, 0]; // 180, 90, 180, 180, 0
+  const angles = [2, 1, 2, 2, 0];
+  // Cumulative angle in degrees so CSS spring transition never snaps backwards!
+  const cumDeg = [180, 90, 180, 180, 0];
   let hoverIdx = -1;
   let won = false;
 
@@ -1036,63 +1186,89 @@ function mountStage8({ mount, onMove, onWin, lang }) {
     return '';
   }
 
-  function render() {
-    rowEl.innerHTML = '';
+  const units = [];
+  for (let i = 0; i < 5; i++) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'dial-unit';
+    card.innerHTML = `
+      <span class="dial-id"></span>
+      <svg class="dial-wheel" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(120,155,255,0.25)" stroke-width="2"/>
+        <line x1="40" y1="4" x2="40" y2="14" stroke="#ffffff" stroke-width="2.5"/>
+        <polygon class="dial-needle" points="40,12 29,44 40,37 51,44" stroke="#ffffff" stroke-width="1.4"/>
+      </svg>
+      <span class="dial-deg"></span>
+    `;
+
+    card.addEventListener('pointerenter', () => {
+      hoverIdx = i;
+      const links = M[i]
+        .map((v, j) => (v ? `${NAMES[j]}: ${deltaLabel(v)}` : null))
+        .filter(Boolean)
+        .join('  |  ');
+      infoEl.textContent = isEn ? `Coupling [Ring ${NAMES[i]}] → ${links}` : `اتصال مکانیکی [حلقه ${NAMES[i]}] ← ${links}`;
+      syncVisuals();
+    });
+
+    card.addEventListener('pointerleave', () => {
+      hoverIdx = -1;
+      syncVisuals();
+    });
+
+    card.addEventListener('click', () => {
+      if (won) return;
+      for (let j = 0; j < 5; j++) {
+        const step = M[i][j];
+        if (step !== 0) {
+          angles[j] = (angles[j] + step) % 4;
+          // step 3 means -90° so it spins counter-clockwise naturally!
+          cumDeg[j] += (step === 3 ? -90 : step * 90);
+          pulseClass(units[j].card, 'gear-pulsed', 340);
+        }
+      }
+      sound.playClick(520 + i * 40);
+      onMove();
+      syncVisuals();
+
+      if (angles.every((a) => a === 0)) {
+        won = true;
+        sound.playShard();
+        setTimeout(onWin, 380);
+      }
+    });
+
+    rowEl.appendChild(card);
+    units.push({
+      card,
+      idEl: card.querySelector('.dial-id'),
+      wheelEl: card.querySelector('.dial-wheel'),
+      needleEl: card.querySelector('.dial-needle'),
+      degEl: card.querySelector('.dial-deg')
+    });
+  }
+
+  function syncVisuals() {
     for (let i = 0; i < 5; i++) {
-      const deg = angles[i] * 90;
+      const u = units[i];
       const coupledEffect = hoverIdx >= 0 ? M[hoverIdx][i] : 0;
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = `dial-unit ${angles[i] === 0 ? 'aligned' : ''} ${coupledEffect > 0 ? 'coupled-highlight' : ''}`;
-      card.innerHTML = `
-        <span class="dial-id">RING ${NAMES[i]} ${coupledEffect ? `(${deltaLabel(coupledEffect)})` : ''}</span>
-        <svg class="dial-wheel" viewBox="0 0 80 80" style="transform: rotate(${deg}deg);">
-          <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(120,155,255,0.25)" stroke-width="2"/>
-          <line x1="40" y1="4" x2="40" y2="14" stroke="#ffffff" stroke-width="2.5"/>
-          <polygon points="40,12 29,44 40,37 51,44" fill="${angles[i] === 0 ? '#00e5ff' : '#1f4dff'}" stroke="#ffffff" stroke-width="1.4"/>
-        </svg>
-        <span class="dial-deg">${deg}°</span>
-      `;
-
-      card.addEventListener('pointerenter', () => {
-        hoverIdx = i;
-        const links = M[i]
-          .map((v, j) => (v ? `${NAMES[j]}: ${deltaLabel(v)}` : null))
-          .filter(Boolean)
-          .join('  |  ');
-        infoEl.textContent = isEn ? `Coupling [Ring ${NAMES[i]}] → ${links}` : `اتصال مکانیکی [حلقه ${NAMES[i]}] ← ${links}`;
-        render();
-      });
-
-      card.addEventListener('click', () => {
-        if (won) return;
-        for (let j = 0; j < 5; j++) {
-          angles[j] = (angles[j] + M[i][j]) % 4;
-        }
-        sound.playClick(520 + i * 40);
-        onMove();
-        render();
-        if (angles.every((a) => a === 0)) {
-          won = true;
-          sound.playShard();
-          setTimeout(onWin, 300);
-        }
-      });
-
-      rowEl.appendChild(card);
+      u.card.classList.toggle('aligned', angles[i] === 0);
+      u.card.classList.toggle('coupled-highlight', coupledEffect > 0);
+      u.idEl.textContent = `RING ${NAMES[i]}${coupledEffect ? ` (${deltaLabel(coupledEffect)})` : ''}`;
+      u.wheelEl.style.transform = `rotate(${cumDeg[i]}deg)`;
+      u.needleEl.setAttribute('fill', angles[i] === 0 ? '#00e5ff' : '#1f4dff');
+      u.degEl.textContent = `${angles[i] * 90}°`;
     }
   }
 
-  render();
+  syncVisuals();
   return () => {};
 }
 
 /* =========================================================================
    STAGE 09: Forensic Case 04 — Freight Elevator Conspiracy
-   Weights: Kaveh=82, Sara=62, Mehran=75, Nader=90, Relic=15kg
-   Unique solution: Sara + Mehran smuggled Relic on E3 (152kg), proved by E2 (157kg)
    ========================================================================= */
-function mountStage9({ mount, onMove, onWin, lang }) {
+function mountStage9({ mount, onMove, onWin, lang, fx }) {
   const isEn = lang === 'en';
   let tab = 0;
   let cooldown = 0;
@@ -1171,7 +1347,7 @@ function mountStage9({ mount, onMove, onWin, lang }) {
         ${tabs.map((t, i) => `<button type="button" class="tab-btn ${i===0?'active':''}" data-t="${i}">${t}</button>`).join('')}
       </div>
       <div class="evidence-pane" id="s9-pane">${panes[0]}</div>
-      <div class="verdict-panel">
+      <div class="verdict-panel" id="s9-vpanel">
         <div class="verdict-grid">
           <div class="field-group">
             <label for="s9-c1">${isEn ? 'Inside B2 Conspirator' : 'متهم حاضر در B2'}</label>
@@ -1200,6 +1376,8 @@ function mountStage9({ mount, onMove, onWin, lang }) {
     </div>
   `;
 
+  const vpanel = mount.querySelector('#s9-vpanel');
+
   mount.querySelectorAll('#s9-tabs .tab-btn').forEach((b) => {
     b.addEventListener('click', () => {
       tab = Number(b.dataset.t);
@@ -1219,19 +1397,23 @@ function mountStage9({ mount, onMove, onWin, lang }) {
 
     if (!c1 || !c2 || !sm || !pr) {
       sound.playError();
+      pulseClass(vpanel, 'verdict-rejected', 320);
       fb.textContent = isEn ? 'Complete all four indictment fields.' : 'هر چهار بخش کیفرخواست را تکمیل کن.';
       return;
     }
 
     onMove();
     if (c1 === 'Sara' && c2 === 'Mehran' && sm === 'E3' && pr === 'E2') {
+      vpanel.classList.add('verdict-accepted');
       fb.className = 'feedback-line ok';
       fb.textContent = isEn ? 'INDICTMENT SEALED // 62 + 75 + 15 = 152 kg confirmed.' : 'کیفرخواست تأیید شد // معادله ۶۲ + ۷۵ + ۱۵ = ۱۵۲ کیلوگرم اثبات گشت.';
       sound.playShard();
-      setTimeout(onWin, 320);
+      burstAtElement(fx, vpanel, 28);
+      setTimeout(onWin, 340);
     } else {
       sound.playError();
-      cooldown = Date.now() + 2000;
+      pulseClass(vpanel, 'verdict-rejected', 320);
+      cooldown = Date.now() + 1800;
       fb.className = 'feedback-line';
       fb.textContent = isEn
         ? 'REJECTED // Re-check how Kaveh returned to B2 between E1 and E5, and count who must be telling the truth.'
@@ -1243,10 +1425,9 @@ function mountStage9({ mount, onMove, onWin, lang }) {
 }
 
 /* =========================================================================
-   STAGE 10: Inverse Symmetry (7x7 Mirrored-X Dual-Core + Phase Gates)
-   Verified 24-move optimal solution, 0 softlocks!
+   STAGE 10: Inverse Symmetry (7x7 Mirrored-X Dual-Core + Simultaneous Glides)
    ========================================================================= */
-function mountStage10({ mount, onMove, onWin }) {
+function mountStage10({ mount, onMove, onWin, isMotionPaused }) {
   const GRID = [
     '.......',
     '....#..',
@@ -1257,8 +1438,8 @@ function mountStage10({ mount, onMove, onWin }) {
     '..#....'
   ];
   const R = 7, C = 7;
-  let a = [0, 1]; // Cyan Alpha -> Goal (6, 5)
-  let b = [0, 5]; // Cobalt Omega -> Goal (6, 1)
+  let a = [0, 1];
+  let b = [0, 5];
   const GA = [6, 5], GB = [6, 1];
   let phase = 0, won = false;
 
@@ -1268,7 +1449,7 @@ function mountStage10({ mount, onMove, onWin }) {
   `;
   const board = mount.querySelector('#s10-board');
 
-  function render() {
+  function render(prevA = null, prevB = null, toggledT = false) {
     board.innerHTML = '';
     for (let r = 0; r < R; r++) {
       for (let c = 0; c < C; c++) {
@@ -1279,6 +1460,7 @@ function mountStage10({ mount, onMove, onWin }) {
         if (ch === '#') {
           cell.classList.add('wall-block');
         } else if (ch === 'T') {
+          if (toggledT && canAnimate(isMotionPaused)) cell.classList.add('deflect-spark');
           cell.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.74rem;font-weight:800;color:#fff;border:1px solid #00e5ff;padding:1px 4px;">T</span>`;
         } else if (ch === '1') {
           const closed = phase === 0;
@@ -1302,6 +1484,15 @@ function mountStage10({ mount, onMove, onWin }) {
         board.appendChild(cell);
       }
     }
+
+    if (prevA && (prevA[0] !== a[0] || prevA[1] !== a[1])) {
+      const alphaEl = board.querySelector('.core-token:not(.omega)');
+      animateTokenWaypoints(board, C, alphaEl, [prevA, a], isMotionPaused);
+    }
+    if (prevB && (prevB[0] !== b[0] || prevB[1] !== b[1])) {
+      const omegaEl = board.querySelector('.core-token.omega');
+      animateTokenWaypoints(board, C, omegaEl, [prevB, b], isMotionPaused);
+    }
   }
 
   function move(dir) {
@@ -1317,7 +1508,7 @@ function mountStage10({ mount, onMove, onWin }) {
     };
 
     let na = tryStep(a, dr, dc);
-    let nb = tryStep(b, dr, -dc); // Mirrored X-Axis!
+    let nb = tryStep(b, dr, -dc);
 
     if (na[0] === nb[0] && na[1] === nb[1]) {
       if (na[0] === a[0] && na[1] === a[1]) nb = [...b];
@@ -1329,32 +1520,35 @@ function mountStage10({ mount, onMove, onWin }) {
     }
 
     let nph = phase;
-    if ((na[0] !== a[0] || na[1] !== a[1]) && GRID[na[0]][na[1]] === 'T') nph ^= 1;
-    if ((nb[0] !== b[0] || nb[1] !== b[1]) && GRID[nb[0]][nb[1]] === 'T') nph ^= 1;
+    let toggledT = false;
+    if ((na[0] !== a[0] || na[1] !== a[1]) && GRID[na[0]][na[1]] === 'T') { nph ^= 1; toggledT = true; }
+    if ((nb[0] !== b[0] || nb[1] !== b[1]) && GRID[nb[0]][nb[1]] === 'T') { nph ^= 1; toggledT = true; }
 
-    // Guard against gate closing onto a standing core
     for (const pos of [na, nb]) {
       const ch = GRID[pos[0]][pos[1]];
       if ((ch === '1' && nph === 0) || (ch === '2' && nph === 1)) {
         sound.playError();
+        pulseClass(board, 'board-recoil', 260);
         return;
       }
     }
 
     if (na[0] === a[0] && na[1] === a[1] && nb[0] === b[0] && nb[1] === b[1]) {
       sound.playError();
+      pulseClass(board, 'board-recoil', 260);
       return;
     }
 
+    const oldA = [...a], oldB = [...b];
     a = na; b = nb; phase = nph;
-    sound.playClick(580);
+    sound.playClick(toggledT ? 720 : 580);
     onMove();
-    render();
+    render(oldA, oldB, toggledT);
 
     if (a[0] === GA[0] && a[1] === GA[1] && b[0] === GB[0] && b[1] === GB[1]) {
       won = true;
       sound.playShard();
-      setTimeout(onWin, 300);
+      setTimeout(onWin, 320);
     }
   }
 

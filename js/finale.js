@@ -1,4 +1,4 @@
-// Electric Cobalt, Ice Cyan & Stark White Geometric Shard Particle Engine + Crystalline Flames
+// Electric Cobalt, Ice Cyan & Stark White Geometric Shard Particle Engine + Ambient Finale Motes
 
 import { sound } from './audio.js';
 
@@ -7,6 +7,8 @@ class ShardFX {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.shards = [];
+    this.motes = [];
+    this.ambientActive = false;
     this.running = false;
     this.paused = false;
     this.resize();
@@ -18,11 +20,48 @@ class ShardFX {
     this.canvas.height = window.innerHeight;
   }
 
+  setPaused(val) {
+    this.paused = val;
+    if (!val && this.ambientActive && !this.running) {
+      this.running = true;
+      requestAnimationFrame(() => this.loop());
+    }
+  }
+
+  startAmbient() {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    this.ambientActive = true;
+    const palette = ['#00e5ff', '#1f4dff', '#ffffff'];
+    if (this.motes.length === 0) {
+      for (let i = 0; i < 26; i++) {
+        this.motes.push({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * this.canvas.height,
+          vy: -(0.35 + Math.random() * 0.65),
+          vx: (Math.random() - 0.5) * 0.3,
+          size: 2.5 + Math.random() * 3.5,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.03,
+          alpha: 0.16 + Math.random() * 0.34,
+          color: palette[i % palette.length]
+        });
+      }
+    }
+    if (!this.running && !this.paused) {
+      this.running = true;
+      requestAnimationFrame(() => this.loop());
+    }
+  }
+
+  stopAmbient() {
+    this.ambientActive = false;
+    this.motes = [];
+  }
+
   burst(count = 65, originX = 0.5, originY = 0.36) {
-    if (this.paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (this.paused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
-    // Strictly cohesive Electric Blue / Cyan / Stark White palette
     const palette = ['#00e5ff', '#002bff', '#ffffff', '#4df3ff', '#1f4dff'];
     const cx = this.canvas.width * originX;
     const cy = this.canvas.height * originY;
@@ -66,6 +105,32 @@ class ShardFX {
       return;
     }
 
+    // Draw rising ambient diamond motes on Finale screen
+    if (this.ambientActive) {
+      for (const m of this.motes) {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.rot += m.vrot;
+        if (m.y < -12) {
+          m.y = this.canvas.height + 12;
+          m.x = Math.random() * this.canvas.width;
+        }
+        this.ctx.save();
+        this.ctx.translate(m.x, m.y);
+        this.ctx.rotate(m.rot);
+        this.ctx.globalAlpha = m.alpha;
+        this.ctx.fillStyle = m.color;
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, -m.size);
+        this.ctx.lineTo(m.size * 0.6, 0);
+        this.ctx.lineTo(0, m.size);
+        this.ctx.lineTo(-m.size * 0.6, 0);
+        this.ctx.closePath();
+        this.ctx.fill();
+        this.ctx.restore();
+      }
+    }
+
     this.shards = this.shards.filter((p) => p.life > 0);
     for (const p of this.shards) {
       p.x += p.vx;
@@ -81,7 +146,6 @@ class ShardFX {
       this.ctx.globalAlpha = Math.max(0, p.life);
       this.ctx.fillStyle = p.color;
 
-      // Sharp diamond or acute triangle shard
       this.ctx.beginPath();
       if (p.diamond) {
         this.ctx.moveTo(0, -p.size);
@@ -98,7 +162,7 @@ class ShardFX {
       this.ctx.restore();
     }
 
-    if (this.shards.length > 0) {
+    if (this.shards.length > 0 || this.ambientActive) {
       requestAnimationFrame(() => this.loop());
     } else {
       this.running = false;
@@ -133,7 +197,10 @@ export function setupFinaleController(fx, getDict) {
     if (!c.classList.contains('lit')) return;
     c.classList.remove('lit');
     sound.playClick(760);
-    fx.burst(24, 0.5, 0.46);
+    const r = c.getBoundingClientRect();
+    const ox = r.width ? (r.left + r.width / 2) / window.innerWidth : 0.5;
+    const oy = r.height ? (r.top + r.height / 2) / window.innerHeight : 0.46;
+    fx.burst(24, ox, oy);
     checkAllOut();
   }
 
@@ -203,6 +270,7 @@ export function setupFinaleController(fx, getDict) {
     onEnterFinale() {
       candles.forEach((c) => c.classList.add('lit'));
       promptEl.textContent = getDict().candlePrompt;
+      fx.startAmbient();
       fx.grandFireworks();
       setTimeout(() => sound.playHappyBirthday(), 320);
     }
