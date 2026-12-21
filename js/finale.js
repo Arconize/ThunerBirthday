@@ -1,12 +1,12 @@
-// Celebration Particle Confetti Engine & Interactive Birthday Cake
+// Electric Cobalt, Ice Cyan & Stark White Geometric Shard Particle Engine + Crystalline Flames
 
 import { sound } from './audio.js';
 
-class ConfettiFX {
+class ShardFX {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.particles = [];
+    this.shards = [];
     this.running = false;
     this.paused = false;
     this.resize();
@@ -18,28 +18,30 @@ class ConfettiFX {
     this.canvas.height = window.innerHeight;
   }
 
-  burst(count = 75, originX = 0.5, originY = 0.35) {
+  burst(count = 65, originX = 0.5, originY = 0.36) {
     if (this.paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
-    const colors = ['#ff6b9d', '#ffd166', '#4cc9f0', '#06d6a0', '#c77dff', '#ffffff'];
+    // Strictly cohesive Electric Blue / Cyan / Stark White palette
+    const palette = ['#00e5ff', '#002bff', '#ffffff', '#4df3ff', '#1f4dff'];
     const cx = this.canvas.width * originX;
     const cy = this.canvas.height * originY;
 
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 3 + Math.random() * 9;
-      this.particles.push({
+      const speed = 3.2 + Math.random() * 8.5;
+      this.shards.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.5,
-        size: 5 + Math.random() * 6,
-        color: colors[i % colors.length],
+        vy: Math.sin(angle) * speed - 3.2,
+        size: 5 + Math.random() * 7,
+        color: palette[i % palette.length],
         rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 0.22,
+        vrot: (Math.random() - 0.5) * 0.2,
+        diamond: i % 2 === 0,
         life: 1,
-        decay: 0.008 + Math.random() * 0.008
+        decay: 0.009 + Math.random() * 0.009
       });
     }
 
@@ -50,26 +52,26 @@ class ConfettiFX {
   }
 
   grandFireworks() {
-    this.burst(90, 0.5, 0.32);
-    setTimeout(() => this.burst(65, 0.22, 0.38), 260);
-    setTimeout(() => this.burst(65, 0.78, 0.38), 520);
-    setTimeout(() => this.burst(80, 0.5, 0.25), 850);
+    this.burst(80, 0.5, 0.3);
+    setTimeout(() => this.burst(55, 0.22, 0.38), 240);
+    setTimeout(() => this.burst(55, 0.78, 0.38), 480);
+    setTimeout(() => this.burst(70, 0.5, 0.26), 780);
   }
 
   loop() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     if (this.paused) {
-      this.particles = [];
+      this.shards = [];
       this.running = false;
       return;
     }
 
-    this.particles = this.particles.filter((p) => p.life > 0);
-    for (const p of this.particles) {
+    this.shards = this.shards.filter((p) => p.life > 0);
+    for (const p of this.shards) {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.18; // gravity
-      p.vx *= 0.99;
+      p.vy += 0.16;
+      p.vx *= 0.988;
       p.rot += p.vrot;
       p.life -= p.decay;
 
@@ -78,11 +80,25 @@ class ConfettiFX {
       this.ctx.rotate(p.rot);
       this.ctx.globalAlpha = Math.max(0, p.life);
       this.ctx.fillStyle = p.color;
-      this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+
+      // Sharp diamond or acute triangle shard
+      this.ctx.beginPath();
+      if (p.diamond) {
+        this.ctx.moveTo(0, -p.size);
+        this.ctx.lineTo(p.size * 0.55, 0);
+        this.ctx.lineTo(0, p.size);
+        this.ctx.lineTo(-p.size * 0.55, 0);
+      } else {
+        this.ctx.moveTo(0, -p.size);
+        this.ctx.lineTo(p.size * 0.7, p.size * 0.7);
+        this.ctx.lineTo(-p.size * 0.7, p.size * 0.5);
+      }
+      this.ctx.closePath();
+      this.ctx.fill();
       this.ctx.restore();
     }
 
-    if (this.particles.length > 0) {
+    if (this.shards.length > 0) {
       requestAnimationFrame(() => this.loop());
     } else {
       this.running = false;
@@ -97,9 +113,15 @@ export function setupFinaleController(fx, getDict) {
   const micBtn = document.getElementById('btn-blow-mic');
   let micStream = null;
 
+  function stopMic() {
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+  }
+
   function checkAllOut() {
-    const anyLit = candles.some((c) => c.classList.contains('lit'));
-    if (!anyLit) {
+    if (!candles.some((c) => c.classList.contains('lit'))) {
       promptEl.textContent = getDict().candlesOutMsg;
       fx.grandFireworks();
       sound.playHappyBirthday();
@@ -107,34 +129,32 @@ export function setupFinaleController(fx, getDict) {
     }
   }
 
-  function extinguishCandle(c) {
+  function extinguish(c) {
     if (!c.classList.contains('lit')) return;
     c.classList.remove('lit');
-    sound.playPop(720);
-    fx.burst(25, 0.5, 0.45);
+    sound.playClick(760);
+    fx.burst(24, 0.5, 0.46);
     checkAllOut();
   }
 
   candles.forEach((c) => {
     c.addEventListener('click', (e) => {
       e.stopPropagation();
-      extinguishCandle(c);
+      extinguish(c);
     });
     c.addEventListener('pointerenter', (e) => {
-      if (e.buttons > 0) extinguishCandle(c);
+      if (e.buttons > 0) extinguish(c);
     });
   });
 
-  // Clicking the cake body extinguishes one lit candle at a time (or relights if all are out!)
   document.getElementById('interactive-cake').addEventListener('click', () => {
     const nextLit = candles.find((c) => c.classList.contains('lit'));
     if (nextLit) {
-      extinguishCandle(nextLit);
+      extinguish(nextLit);
     } else {
-      // Relight all candles if user clicks cake again
       candles.forEach((c) => c.classList.add('lit'));
       promptEl.textContent = getDict().candlePrompt;
-      sound.playKeyPickup();
+      sound.playShard();
     }
   });
 
@@ -142,13 +162,6 @@ export function setupFinaleController(fx, getDict) {
     fx.grandFireworks();
     sound.playHappyBirthday();
   });
-
-  function stopMic() {
-    if (micStream) {
-      micStream.getTracks().forEach((t) => t.stop());
-      micStream = null;
-    }
-  }
 
   micBtn.addEventListener('click', async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -172,9 +185,7 @@ export function setupFinaleController(fx, getDict) {
         const avg = data.reduce((a, b) => a + b, 0) / data.length;
         if (avg > 42) {
           const lit = candles.filter((c) => c.classList.contains('lit'));
-          if (lit.length > 0) {
-            extinguishCandle(lit[0]);
-          }
+          if (lit.length > 0) extinguish(lit[0]);
         }
         if (candles.some((c) => c.classList.contains('lit'))) {
           requestAnimationFrame(poll);
@@ -193,9 +204,9 @@ export function setupFinaleController(fx, getDict) {
       candles.forEach((c) => c.classList.add('lit'));
       promptEl.textContent = getDict().candlePrompt;
       fx.grandFireworks();
-      setTimeout(() => sound.playHappyBirthday(), 350);
+      setTimeout(() => sound.playHappyBirthday(), 320);
     }
   };
 }
 
-export { ConfettiFX };
+export { ShardFX };

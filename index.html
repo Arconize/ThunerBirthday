@@ -3,274 +3,329 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ماجراجویی بلوپ — معمای تولد Thuner ✨</title>
-  <meta name="description" content="۱۰ مرحله بازی فکری جذاب و متنوع با کاراکتر بلوپ و یک سورپرایز ویژه تولد برای Thuner!">
+  <title>THUNER // ARCHIVE-10</title>
+  <meta name="description" content="ده چالش تحلیلی، فضایی و کارآگاهی.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- Ambient Background Canvas & Floating Orbs -->
+  <!-- Geometric Shard Particle Canvas -->
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
-  <div class="ambient-bg" id="ambient-bg" aria-hidden="true">
-    <div class="nebula nebula-1"></div>
-    <div class="nebula nebula-2"></div>
-    <div class="nebula nebula-3"></div>
+
+  <!-- Architectural Graphic Background (Inspired by Reference Aesthetic) -->
+  <div class="graphic-backdrop" aria-hidden="true">
+    <div class="grid-mesh"></div>
+    <div class="cobalt-wing wing-left"></div>
+    <div class="cobalt-wing wing-right"></div>
+    <div class="slice-line slice-1"></div>
+    <div class="slice-line slice-2"></div>
+
+    <!-- Subtle Watermark Faceted 4-Point Cross SVG -->
+    <svg class="bg-emblem-svg" viewBox="0 0 200 200" fill="none">
+      <g stroke="#0051ff" stroke-width="1.2" opacity="0.24">
+        <polygon points="100,92 72,18 90,28 100,14 110,28 128,18" />
+        <polygon points="108,100 182,72 172,90 186,100 172,110 182,128" />
+        <polygon points="100,108 128,182 110,172 100,186 90,172 72,182" />
+        <polygon points="92,100 18,128 28,110 14,100 28,90 18,72" />
+        <line x1="100" y1="14" x2="100" y2="186" />
+        <line x1="14" y1="100" x2="186" y2="100" />
+      </g>
+    </svg>
   </div>
 
-  <!-- App Container -->
+  <!-- Reusable SVG Definitions -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <linearGradient id="cyanBladeA" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#70f8ff"/>
+        <stop offset="55%" stop-color="#00d8ff"/>
+        <stop offset="100%" stop-color="#0051ff"/>
+      </linearGradient>
+      <linearGradient id="cyanBladeB" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#00b4ff"/>
+        <stop offset="100%" stop-color="#002699"/>
+      </linearGradient>
+      <!-- Faceted Maltese/Crystal Cross Symbol -->
+      <symbol id="crystal-cross" viewBox="0 0 120 120">
+        <!-- North Blade -->
+        <polygon points="60,57 41,10 53,17 60,7 60,57" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="60,57 79,10 67,17 60,7 60,57" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+        <!-- East Blade -->
+        <polygon points="63,60 110,41 103,53 113,60 63,60" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="63,60 110,79 103,67 113,60 63,60" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+        <!-- South Blade -->
+        <polygon points="60,63 79,110 67,103 60,113 60,63" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="60,63 41,110 53,103 60,113 60,63" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+        <!-- West Blade -->
+        <polygon points="57,60 10,79 17,67 7,60 57,60" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="57,60 10,41 17,53 7,60 57,60" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <div class="app-shell">
-    <!-- Top HUD Header -->
+    <!-- Top Tactical HUD -->
     <header class="hud-bar">
-      <div class="brand-pill" id="brand-home-btn" role="button" tabindex="0" aria-label="Home">
-        <div class="mini-bloop" aria-hidden="true">
-          <span class="eye"></span><span class="eye"></span>
+      <div class="brand-lockup" id="brand-home-btn" role="button" tabindex="0" aria-label="Home">
+        <svg class="brand-cross" width="26" height="26" aria-hidden="true">
+          <use href="#crystal-cross"></use>
+        </svg>
+        <div class="brand-titles">
+          <span class="brand-code" dir="ltr">ARCHIVE // 10</span>
+          <span class="brand-sub" data-i18n="appTitle">پروتکل تانر</span>
         </div>
-        <span class="brand-text" data-i18n="appTitle">ماجراجویی بلوپ</span>
       </div>
 
-      <div class="progress-track" id="hud-progress" aria-label="Level Progress">
-        <!-- Populated dynamically: 10 dots + gift icon -->
-      </div>
+      <div class="progress-track" id="hud-progress" aria-label="Stage Selector"></div>
 
       <div class="hud-actions">
-        <button type="button" class="icon-btn" id="btn-map" title="نقشه مراحل">
-          <span aria-hidden="true">🗺️</span>
-          <span class="btn-label" data-i18n="mapBtn">مراحل</span>
+        <button type="button" class="tac-btn" id="btn-map">
+          <span class="tac-mark" aria-hidden="true">▪</span>
+          <span class="btn-label" data-i18n="mapBtn">پرونده‌ها</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-hint" title="راهنما">
-          <span aria-hidden="true">💡</span>
-          <span class="btn-label" data-i18n="hintBtn">راهنما</span>
+        <button type="button" class="tac-btn" id="btn-hint">
+          <span class="tac-mark cyan" aria-hidden="true">◈</span>
+          <span class="btn-label" data-i18n="hintBtn">سرنخ</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-sound" aria-label="Toggle Sound">
-          <span id="sound-icon" aria-hidden="true">🔊</span>
+        <button type="button" class="tac-btn icon-only" id="btn-sound" aria-label="Toggle Audio">
+          <svg id="sound-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path id="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
         </button>
-        <button type="button" class="icon-btn" id="btn-motion" aria-label="Pause background motion" title="توقف افکت پس‌زمینه">
-          <span id="motion-icon" aria-hidden="true">✨</span>
+        <button type="button" class="tac-btn icon-only" id="btn-motion" aria-label="Toggle Background Motion" title="توقف حرکت پس‌زمینه">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect id="motion-ind-1" x="6" y="4" width="4" height="16"></rect>
+            <rect id="motion-ind-2" x="14" y="4" width="4" height="16"></rect>
+          </svg>
         </button>
-        <button type="button" class="icon-btn lang-btn" id="btn-lang" aria-label="Switch Language">
+        <button type="button" class="tac-btn lang-btn" id="btn-lang" aria-label="Switch Language">
           <span id="lang-label">EN</span>
         </button>
       </div>
     </header>
 
-    <!-- Main Dynamic View Area -->
+    <!-- Main Stage -->
     <main id="main-stage" class="main-stage">
-      <!-- Intro Welcome Screen -->
-      <section id="view-intro" class="screen-card intro-card">
-        <div class="hero-bloop-wrap">
-          <div class="bloop-character hero-size" id="intro-bloop">
-            <div class="bloop-hat" aria-hidden="true">👑</div>
-            <div class="bloop-face">
-              <div class="bloop-eyes">
-                <span class="b-eye"><span class="pupil"></span></span>
-                <span class="b-eye"><span class="pupil"></span></span>
-              </div>
-              <div class="bloop-cheeks">
-                <span></span><span></span>
-              </div>
-              <div class="bloop-mouth happy"></div>
-            </div>
-          </div>
-          <div class="speech-bubble" id="intro-speech" data-i18n="introBubble">
-            سلام! من «بلوپ» هستم! آماده‌ای ۱۰ تا قفل فکری رو بشکنی تا به سورپرایز بزرگ برسی؟
-          </div>
-        </div>
-
-        <h1 id="intro-heading" tabindex="-1" class="hero-title" data-i18n="heroTitle">
-          ۱۰ مرحله معمای فکری تا جعبه اسرارآمیز!
-        </h1>
-        <p class="hero-subtitle" data-i18n="heroSubtitle">
-          هر مرحله یک مکانیک کاملاً متفاوت دارد: از سرسره‌های یخی و لیزر و آینه، تا مدار نئونی، معمای فریبنده، رمزگشایی کارآگاهی و رقص دوگانه!
-        </p>
-
-        <div class="intro-badges">
-          <span class="feature-chip" data-i18n="chip1">🧩 ۱۰ بازی فکری متنوع</span>
-          <span class="feature-chip" data-i18n="chip2">🟢 کاراکتر تعاملی بلوپ</span>
-          <span class="feature-chip" data-i18n="chip3">🎁 جایزه ویژه در پایان</span>
-        </div>
-
-        <div class="cta-row">
-          <button type="button" class="primary-btn pulse-glow" id="btn-start-game">
-            <span data-i18n="startBtn">شروع ماجراجویی!</span>
-            <span class="arrow-icon" aria-hidden="true">🚀</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Active Puzzle Level Screen -->
-      <section id="view-game" class="screen-card game-card" hidden>
-        <div class="level-header">
-          <div class="level-meta">
-            <span class="level-badge" id="level-badge">مرحله ۱ از ۱۰</span>
-            <span class="level-category" id="level-category">حرکت و مسیر</span>
-          </div>
-          <div class="level-controls">
-            <span class="move-counter" id="move-counter">حرکت: ۰</span>
-            <button type="button" class="secondary-btn sm-btn" id="btn-reset-level">
-              <span aria-hidden="true">🔄</span>
-              <span data-i18n="resetBtn">شروع مجدد</span>
-            </button>
-          </div>
-        </div>
-
-        <h1 id="level-title" tabindex="-1" class="level-title">عنوان مرحله</h1>
-        <p id="level-desc" class="level-desc">توضیحات مرحله</p>
-
-        <!-- Dynamic Puzzle Board Mount -->
-        <div id="puzzle-mount" class="puzzle-mount"></div>
-
-        <!-- Level Win Banner Overlay inside Card -->
-        <div id="level-win-banner" class="level-win-banner" hidden>
-          <div class="win-banner-inner">
-            <div class="win-bloop-mini">
-              <div class="bloop-character sm-size">
-                <div class="bloop-hat">🥳</div>
-                <div class="bloop-face">
-                  <div class="bloop-eyes">
-                    <span class="b-eye"><span class="pupil"></span></span>
-                    <span class="b-eye"><span class="pupil"></span></span>
+      <!-- INTRO SCREEN -->
+      <section id="view-intro" class="panel-frame intro-panel">
+        <div class="panel-slab" aria-hidden="true"></div>
+        <div class="panel-inner">
+          <div class="intro-top-grid">
+            <div class="emblem-showcase">
+              <div class="x-frame-cut" aria-hidden="true"></div>
+              <!-- Sharp Angular Core Avatar -->
+              <div class="cyber-core hero-core" id="intro-core">
+                <svg class="core-cross-halo" viewBox="0 0 120 120" aria-hidden="true">
+                  <use href="#crystal-cross"></use>
+                </svg>
+                <div class="core-shell">
+                  <div class="visor-eyes">
+                    <span class="v-eye"><i class="v-pupil"></i></span>
+                    <span class="v-eye"><i class="v-pupil"></i></span>
                   </div>
-                  <div class="bloop-cheeks"><span></span><span></span></div>
-                  <div class="bloop-mouth cheering"></div>
                 </div>
               </div>
             </div>
-            <h2 id="win-heading" tabindex="-1" class="win-title" data-i18n="levelCleared">معما حل شد! آفرین! ✨</h2>
-            <p id="win-comment" class="win-comment"></p>
-            <button type="button" class="primary-btn" id="btn-next-level">
-              <span id="next-btn-text" data-i18n="nextLevelBtn">مرحله بعدی</span>
-              <span aria-hidden="true">✨</span>
-            </button>
+
+            <div class="intro-copy">
+              <div class="eyebrow-tag" dir="ltr">CLASSIFIED SEQUENCE // 01 — 10</div>
+              <h1 id="intro-heading" tabindex="-1" class="display-heading" data-i18n="heroTitle">
+                ده قفل تحلیلی. یک پرونده نهایی.
+              </h1>
+              <p class="lead-text" data-i18n="heroSubtitle">
+                اینجا خبری از معماهای ساده و شانسی نیست. پیش رویت ده مرحله جدی قرار دارد: چهار پرونده جنایی و رمزنگاری که فقط با استنتاج دقیق حل می‌شوند، و شش سیستم فضایی، نوری و مکانیکی که باید منطقشان را بشکافی.
+              </p>
+
+              <div class="spec-strip">
+                <div class="spec-cell">
+                  <span class="spec-num" dir="ltr">04</span>
+                  <span class="spec-lbl" data-i18n="chip1">پرونده بازجویی و جرم‌شناسی</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-num" dir="ltr">03</span>
+                  <span class="spec-lbl" data-i18n="chip2">ناوبری هسته و توپولوژی مسیر</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-num" dir="ltr">03</span>
+                  <span class="spec-lbl" data-i18n="chip3">اپتیک دوپرتویی و جبر چرخ‌دنده‌ها</span>
+                </div>
+              </div>
+
+              <div class="cta-bar">
+                <button type="button" class="action-btn primary-cobalt" id="btn-start-game">
+                  <span data-i18n="startBtn">ورود به مرحله اول</span>
+                  <span class="btn-chevron" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Grand Finale Birthday Celebration Screen -->
-      <section id="view-finale" class="screen-card finale-card" hidden>
-        <div class="finale-sparkles" aria-hidden="true">✨ 🎉 🌟 🎂 🌟 🎉 ✨</div>
-        <div class="finale-crown-badge" data-i18n="allClearedBadge">🏆 هر ۱۰ مرحله فکری با موفقیت فتح شد!</div>
-
-        <!-- MANDATORY Exact Requested Greeting -->
-        <h1 id="finale-heading" tabindex="-1" class="bday-hero-title" dir="ltr">
-          Happy Birthday Thuner
-        </h1>
-
-        <p class="bday-sub-greeting" data-i18n="bdaySubtitle">
-          تولدت کلی مبارک رفیق باهوش و درجه‌یک! 🥳💜
-        </p>
-
-        <!-- Interactive Birthday Cake & Royal Bloop Stage -->
-        <div class="cake-stage">
-          <div class="finale-companions">
-            <div class="bloop-character md-size royal-dance" id="finale-bloop" title="Bloop!">
-              <div class="bloop-hat">👑</div>
-              <div class="bloop-face">
-                <div class="bloop-eyes">
-                  <span class="b-eye"><span class="pupil"></span></span>
-                  <span class="b-eye"><span class="pupil"></span></span>
-                </div>
-                <div class="bloop-cheeks"><span></span><span></span></div>
-                <div class="bloop-mouth cheering"></div>
-              </div>
+      <!-- ACTIVE GAME / INVESTIGATION SCREEN -->
+      <section id="view-game" class="panel-frame game-panel" hidden>
+        <div class="panel-slab" aria-hidden="true"></div>
+        <div class="panel-inner">
+          <div class="stage-topbar">
+            <div class="stage-tags">
+              <span class="code-pill" id="level-badge" dir="ltr">STAGE 01 / 10</span>
+              <span class="cat-pill" id="level-category">تکانه و انحراف</span>
             </div>
-
-            <!-- Interactive 5-Candle Birthday Cake -->
-            <div class="bday-cake-wrap" id="interactive-cake">
-              <div class="candles-row" id="candles-row">
-                <button type="button" class="candle lit" data-candle="0" aria-label="Candle 1"><span class="flame"></span></button>
-                <button type="button" class="candle lit" data-candle="1" aria-label="Candle 2"><span class="flame"></span></button>
-                <button type="button" class="candle lit" data-candle="2" aria-label="Candle 3"><span class="flame"></span></button>
-                <button type="button" class="candle lit" data-candle="3" aria-label="Candle 4"><span class="flame"></span></button>
-                <button type="button" class="candle lit" data-candle="4" aria-label="Candle 5"><span class="flame"></span></button>
-              </div>
-              <div class="cake-top-tier">
-                <div class="cake-drip"></div>
-                <span class="cake-label" dir="ltr">THUNER</span>
-              </div>
-              <div class="cake-bottom-tier">
-                <div class="cake-drip pink"></div>
-                <div class="cake-sprinkles"></div>
-              </div>
-              <div class="cake-plate"></div>
-            </div>
-
-            <div class="bloop-character cyan-orb md-size royal-dance-alt" id="finale-spark" title="Spark!">
-              <div class="bloop-hat">🎉</div>
-              <div class="bloop-face">
-                <div class="bloop-eyes">
-                  <span class="b-eye"><span class="pupil"></span></span>
-                  <span class="b-eye"><span class="pupil"></span></span>
-                </div>
-                <div class="bloop-cheeks"><span></span><span></span></div>
-                <div class="bloop-mouth cheering"></div>
-              </div>
+            <div class="stage-tools">
+              <span class="telemetry-readout" id="move-counter">گام: ۰</span>
+              <button type="button" class="tac-btn sm" id="btn-reset-level">
+                <span data-i18n="resetBtn">بازنشانی</span>
+              </button>
             </div>
           </div>
 
-          <p class="candle-prompt" id="candle-prompt" data-i18n="candlePrompt">
-            🕯️ یک آرزو کن و روی شمع‌ها بزن (یا فوت کن!) تا خاموش بشن!
-          </p>
+          <h1 id="level-title" tabindex="-1" class="stage-heading">عنوان مرحله</h1>
+          <p id="level-desc" class="stage-brief">شرح مرحله</p>
+
+          <!-- Dynamic Puzzle / Detective Dossier Mount -->
+          <div id="puzzle-mount" class="puzzle-mount"></div>
+
+          <!-- Stage Cleared Overlay -->
+          <div id="level-win-banner" class="win-overlay" hidden>
+            <div class="win-card">
+              <svg width="46" height="46" aria-hidden="true">
+                <use href="#crystal-cross"></use>
+              </svg>
+              <div class="eyebrow-tag" dir="ltr">ACCESS GRANTED</div>
+              <h2 id="win-heading" tabindex="-1" class="win-heading" data-i18n="levelCleared">قفل مرحله باز شد</h2>
+              <p id="win-comment" class="win-note"></p>
+              <button type="button" class="action-btn primary-cobalt" id="btn-next-level">
+                <span id="next-btn-text" data-i18n="nextLevelBtn">مرحله بعدی</span>
+                <span class="btn-chevron" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <!-- Heartfelt Birthday Message Letter -->
-        <article class="bday-letter">
-          <p class="letter-text" data-i18n="bdayLetter">
-            تو تمام ۱۰ چالش فکری رو مثل یک نابغه واقعی پشت سر گذاشتی! امیدوارم سال جدید زندگیت پر از لحظه‌های درخشان، موفقیت‌های بزرگ، خنده‌های از ته دل و ماجراجویی‌های هیجان‌انگیز باشه. همیشه همین‌قدر خاص، خفن و پرانرژی بمون! 🌟🎂
+      <!-- GRAND FINALE SCREEN ("Happy Birthday Thuner") -->
+      <section id="view-finale" class="panel-frame finale-panel" hidden>
+        <div class="panel-slab cyan-slab" aria-hidden="true"></div>
+        <div class="panel-inner finale-inner">
+          <div class="finale-header-lockup">
+            <svg class="finale-emblem" width="68" height="68" aria-hidden="true">
+              <use href="#crystal-cross"></use>
+            </svg>
+            <div class="eyebrow-tag" data-i18n="allClearedBadge">ARCHIVE UNLOCKED // 10 OF 10 VERIFIED</div>
+          </div>
+
+          <!-- Mandatory Exact Greeting -->
+          <div class="bday-banner-slice">
+            <h1 id="finale-heading" tabindex="-1" class="bday-display" dir="ltr">
+              Happy Birthday Thuner
+            </h1>
+          </div>
+
+          <p class="bday-lead" data-i18n="bdaySubtitle">
+            تولدت کلی مبارک تانر، امیدوارم همیشه شاد باشی.
           </p>
-          <div class="stats-summary" id="finale-stats"></div>
-        </article>
 
-        <div class="finale-actions">
-          <button type="button" class="primary-btn" id="btn-play-song">
-            <span aria-hidden="true">🎵</span>
-            <span data-i18n="playSongBtn">پخش ملودی تولد و آتش‌بازی!</span>
-          </button>
-          <button type="button" class="secondary-btn" id="btn-blow-mic">
-            <span aria-hidden="true">🌬️</span>
-            <span data-i18n="micBlowBtn">فوت کردن با میکروفون</span>
-          </button>
-          <button type="button" class="secondary-btn" id="btn-replay-map">
-            <span aria-hidden="true">🗺️</span>
-            <span data-i18n="replayLevelsBtn">مرور مراحل</span>
-          </button>
+          <!-- Interactive Crystalline Monolith Cake & Dual Cores -->
+          <div class="monolith-stage">
+            <div class="monolith-row">
+              <div class="cyber-core sm-core">
+                <div class="core-shell">
+                  <div class="visor-eyes">
+                    <span class="v-eye"><i class="v-pupil"></i></span>
+                    <span class="v-eye"><i class="v-pupil"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cyber-cake" id="interactive-cake">
+                <div class="plasma-candles" id="candles-row">
+                  <button type="button" class="candle lit" data-candle="0" aria-label="Flame 1"><span class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="1" aria-label="Flame 2"><span class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="2" aria-label="Flame 3"><span class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="3" aria-label="Flame 4"><span class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="4" aria-label="Flame 5"><span class="flame"></span></button>
+                </div>
+                <div class="monolith-tier tier-top">
+                  <span class="monolith-name" dir="ltr">THUNER</span>
+                </div>
+                <div class="monolith-tier tier-mid"></div>
+                <div class="monolith-plinth"></div>
+              </div>
+
+              <div class="cyber-core cobalt-variant sm-core">
+                <div class="core-shell">
+                  <div class="visor-eyes">
+                    <span class="v-eye"><i class="v-pupil"></i></span>
+                    <span class="v-eye"><i class="v-pupil"></i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="candle-hint" id="candle-prompt" data-i18n="candlePrompt">
+              روی شعله‌های کریستالی بزن (یا از میکروفون فوت کن) تا خاموش شوند.
+            </p>
+          </div>
+
+          <article class="finale-note-box">
+            <p class="finale-note-text" data-i18n="bdayLetter">
+              رد کردن این ده مرحله کار هر کسی نبود. امیدوارم سال جدید زندگیت پر از اتفاق‌های خوب، مسیرهای تازه، آرامش و موفقیت‌های واقعی باشه. دمت گرم که هستی؛ تولدت مبارک تانر.
+            </p>
+            <div class="stats-bar" id="finale-stats"></div>
+          </article>
+
+          <div class="finale-controls">
+            <button type="button" class="action-btn primary-cobalt" id="btn-play-song">
+              <span data-i18n="playSongBtn">پخش ملودی و شاردهای نوری</span>
+            </button>
+            <button type="button" class="tac-btn" id="btn-blow-mic">
+              <span data-i18n="micBlowBtn">فوت با میکروفون</span>
+            </button>
+            <button type="button" class="tac-btn" id="btn-replay-map">
+              <span data-i18n="replayLevelsBtn">آرشیو مراحل</span>
+            </button>
+          </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Native Modal Dialog: Progressive Hint -->
+  <!-- Native Modal: Tactical Lead & Analytical Walkthrough -->
   <dialog id="dialog-hint" closedby="any" aria-labelledby="hint-dialog-title">
-    <div class="modal-box">
-      <h1 id="hint-dialog-title" class="modal-title" data-i18n="hintModalTitle">💡 راهنمای بلوپ</h1>
-      <p id="hint-dialog-body" class="modal-body"></p>
-      <div id="hint-solution-box" class="solution-box" hidden>
+    <div class="modal-frame">
+      <div class="eyebrow-tag" dir="ltr">INTEL // BRIEFING</div>
+      <h1 id="hint-dialog-title" class="modal-heading" data-i18n="hintModalTitle">سرنخ تحلیلی</h1>
+      <p id="hint-dialog-body" class="modal-copy"></p>
+      <div id="hint-solution-box" class="solution-drawer" hidden>
         <p id="hint-solution-text"></p>
       </div>
-      <div class="modal-actions">
-        <button type="button" class="secondary-btn" id="btn-show-full-solution" data-i18n="showSolutionBtn">
-          نمایش راه‌حل کامل
+      <div class="modal-footer">
+        <button type="button" class="tac-btn" id="btn-show-full-solution" data-i18n="showSolutionBtn">
+          نمایش استنتاج کامل و جواب
         </button>
         <form method="dialog">
-          <button value="close" class="primary-btn" autofocus data-i18n="gotItBtn">فهمیدم!</button>
+          <button value="close" class="action-btn primary-cobalt sm-pad" autofocus data-i18n="gotItBtn">بستن</button>
         </form>
       </div>
     </div>
   </dialog>
 
-  <!-- Native Modal Dialog: Level Map -->
+  <!-- Native Modal: Stage Archive Map -->
   <dialog id="dialog-map" closedby="any" aria-labelledby="map-dialog-title">
-    <div class="modal-box map-modal-box">
-      <h1 id="map-dialog-title" class="modal-title" data-i18n="mapModalTitle">🗺️ نقشه ۱۰ مرحله</h1>
-      <p class="modal-subtitle" data-i18n="mapModalSub">مراحل بازشده را می‌توانی دوباره بازی کنی؛ قفل نهایی بعد از فتح هر ۱۰ مرحله باز می‌شود!</p>
-      <div id="map-grid" class="map-grid"></div>
-      <div class="modal-actions">
-        <button type="button" class="danger-text-btn" id="btn-reset-all" data-i18n="resetAllBtn">
-          ریست کل پیشرفت
+    <div class="modal-frame">
+      <div class="eyebrow-tag" dir="ltr">SYSTEM // STAGE INDEX</div>
+      <h1 id="map-dialog-title" class="modal-heading" data-i18n="mapModalTitle">فهرست ده مرحله</h1>
+      <p class="modal-copy" data-i18n="mapModalSub">هر مرحله بعد از باز شدن قفل مرحله قبل فعال می‌شود. پرونده پایانی پس از حل هر ده چالش باز خواهد شد.</p>
+      <div id="map-grid" class="archive-grid"></div>
+      <div class="modal-footer">
+        <button type="button" class="danger-link" id="btn-reset-all" data-i18n="resetAllBtn">
+          پاک کردن کل حافظه پیشرفت
         </button>
         <form method="dialog">
-          <button value="close" class="primary-btn" autofocus data-i18n="closeBtn">بستن</button>
+          <button value="close" class="action-btn primary-cobalt sm-pad" autofocus data-i18n="closeBtn">بستن</button>
         </form>
       </div>
     </div>

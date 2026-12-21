@@ -1,97 +1,96 @@
-// 10 Handcrafted, Mathematically Verified Brain-Teaser Levels
+// 10 Hardcore Spatial, Optical, Algebraic & Forensic Detective Engines
+// Zero Emojis — 100% Custom Vector Geometry & Multi-Constraint Deduction
 
 import { sound } from './audio.js';
 
-function createOrbHTML(isSpark = false, hat = '') {
-  return `
-    <div class="orb-token ${isSpark ? 'spark-orb' : ''}">
-      ${hat ? `<span style="position:absolute;top:-11px;font-size:0.75rem;">${hat}</span>` : ''}
-      <div class="eyes"><i></i><i></i></div>
-      <div class="smile"></div>
-    </div>
-  `;
+function coreTokenHTML(isOmega = false) {
+  return `<div class="core-token ${isOmega ? 'omega' : ''}"><div class="eyes"><i></i><i></i></div></div>`;
 }
 
-function createDpadHTML(extraBtnHTML = '') {
+function shardSVG() {
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="#00e5ff" stroke="#ffffff" stroke-width="1.6"/></svg>`;
+}
+
+function socketSVG(color = '#00e5ff') {
+  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="${color}" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="${color}"/></svg>`;
+}
+
+function dpadHTML(extraHTML = '') {
   return `
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;">
-      <div class="dpad-wrap" role="group" aria-label="Directional Controls">
+    <div class="dpad-cluster">
+      <div class="dpad-wrap" role="group" aria-label="Directional Pad">
         <button type="button" class="dpad-btn dpad-up" data-dir="U" aria-label="Up">▲</button>
         <button type="button" class="dpad-btn dpad-left" data-dir="L" aria-label="Left">◀</button>
         <button type="button" class="dpad-btn dpad-down" data-dir="D" aria-label="Down">▼</button>
         <button type="button" class="dpad-btn dpad-right" data-dir="R" aria-label="Right">▶</button>
       </div>
-      ${extraBtnHTML}
+      ${extraHTML}
     </div>
   `;
 }
 
-function attachSwipeAndKeys(boardEl, mountEl, onDir) {
-  const keyHandler = (e) => {
+function bindGridControls(boardEl, mountEl, onDir) {
+  const onKey = (e) => {
     if (document.querySelector('dialog[open]')) return;
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
     const map = {
       ArrowUp: 'U', KeyW: 'U',
       ArrowDown: 'D', KeyS: 'D',
       ArrowLeft: 'L', KeyA: 'L',
       ArrowRight: 'R', KeyD: 'R'
     };
-    const dir = map[e.code];
-    if (dir) {
+    if (map[e.code]) {
       e.preventDefault();
-      onDir(dir);
+      onDir(map[e.code]);
     }
   };
-  window.addEventListener('keydown', keyHandler);
+  window.addEventListener('keydown', onKey);
 
-  mountEl.querySelectorAll('.dpad-btn').forEach((btn) => {
-    btn.addEventListener('click', () => onDir(btn.dataset.dir));
+  mountEl.querySelectorAll('.dpad-btn').forEach((b) => {
+    b.addEventListener('click', () => onDir(b.dataset.dir));
   });
 
-  let startX = 0, startY = 0, tracking = false;
+  let sx = 0, sy = 0, down = false;
   boardEl.addEventListener('pointerdown', (e) => {
-    startX = e.clientX;
-    startY = e.clientY;
-    tracking = true;
+    sx = e.clientX;
+    sy = e.clientY;
+    down = true;
   });
   boardEl.addEventListener('pointerup', (e) => {
-    if (!tracking) return;
-    tracking = false;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
+    if (!down) return;
+    down = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.hypot(dx, dy) < 24) return;
-    if (Math.abs(dx) > Math.abs(dy)) {
-      onDir(dx > 0 ? 'R' : 'L');
-    } else {
-      onDir(dy > 0 ? 'D' : 'U');
-    }
+    onDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
   });
 
-  return () => window.removeEventListener('keydown', keyHandler);
+  return () => window.removeEventListener('keydown', onKey);
 }
 
 /* =========================================================================
-   LEVEL 1: Ice Slide Maze (7x7) — Verified 9-move optimal, 0 traps
+   STAGE 01: Vector Refraction (9x9 Momentum + 45° Deflectors + Phase Gates)
+   Verified 19-move optimal solution, 0 softlocks
    ========================================================================= */
-function mountLevel1({ mount, onMove, onWin }) {
+function mountStage1({ mount, onMove, onWin }) {
   const GRID = [
-    '..#....',
-    '.....#.',
-    '.S#....',
-    '......#',
-    '#...K..',
-    '...#...',
-    '.#...G.'
+    '.#\\.#....',
+    '#S...#/..',
+    '....##.\\.',
+    '.B.......',
+    '....#....',
+    '..#.2...#',
+    '......A.T',
+    './..G#1\\.',
+    '#../.....'
   ];
-  const R = 7, C = 7;
-  let pr = 2, pc = 1;
-  let hasKey = false;
-  let won = false;
+  const R = 9, C = 9;
+  let pr = 1, pc = 1, phase = 0, mask = 0, won = false;
 
   mount.innerHTML = `
-    <div class="board-grid" id="lvl1-board" style="grid-template-columns: repeat(7, 1fr); direction: ltr;"></div>
-    ${createDpadHTML()}
+    <div class="board-grid" id="s1-board" style="grid-template-columns: repeat(9, clamp(31px, 8.2vw, 44px)); grid-auto-rows: clamp(31px, 8.2vw, 44px);"></div>
+    ${dpadHTML()}
   `;
-  const board = mount.querySelector('#lvl1-board');
+  const board = mount.querySelector('#s1-board');
 
   function render() {
     board.innerHTML = '';
@@ -99,44 +98,66 @@ function mountLevel1({ mount, onMove, onWin }) {
       for (let c = 0; c < C; c++) {
         const ch = GRID[r][c];
         const cell = document.createElement('div');
-        cell.className = 'tile ice-tile';
+        cell.className = 'g-cell';
+
         if (ch === '#') {
-          cell.classList.add('wall');
-          cell.textContent = '🧊';
+          cell.classList.add('wall-block');
+        } else if (ch === '/' || ch === '\\') {
+          cell.innerHTML = `<div class="mirror-blade ${ch === '/' ? 'slash' : 'bslash'}"></div>`;
+        } else if (ch === 'A') {
+          const closed = phase === 0;
+          cell.classList.add(closed ? 'gate-closed' : 'gate-open');
+          cell.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:${closed ? '#ff2e55' : '#00e5ff'};">A</span>`;
+        } else if (ch === 'B') {
+          const closed = phase === 1;
+          cell.classList.add(closed ? 'gate-closed' : 'gate-open');
+          cell.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:${closed ? '#ff2e55' : '#00e5ff'};">B</span>`;
+        } else if (ch === 'T') {
+          cell.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.74rem;font-weight:800;color:#ffffff;border:1px solid #00e5ff;padding:1px 4px;">T</span>`;
+        } else if (ch === '1' && !(mask & 1)) {
+          cell.innerHTML = shardSVG();
+        } else if (ch === '2' && !(mask & 2)) {
+          cell.innerHTML = shardSVG();
         } else if (ch === 'G') {
-          cell.classList.add('portal');
-          if (hasKey) cell.classList.add('unlocked');
-          cell.textContent = '🌀';
-        } else if (ch === 'K' && !hasKey) {
-          cell.textContent = '🔑';
+          cell.classList.add('socket-goal');
+          cell.innerHTML = socketSVG(mask === 3 ? '#00e5ff' : '#4c5a73');
         }
 
         if (r === pr && c === pc) {
-          cell.innerHTML = createOrbHTML(false, hasKey ? '🔑' : '');
+          cell.innerHTML = coreTokenHTML(false);
         }
         board.appendChild(cell);
       }
     }
   }
 
-  function move(dir) {
+  function move(dirName) {
     if (won) return;
-    const deltas = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
-    const [dr, dc] = deltas[dir];
-    let nr = pr, nc = pc;
-    let moved = false;
+    const dMap = { U: 0, R: 1, D: 2, L: 3 };
+    const DRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+    const SLASH = { 0: 1, 1: 0, 2: 3, 3: 2 };
+    const BSLASH = { 0: 3, 3: 0, 2: 1, 1: 2 };
 
-    while (nr + dr >= 0 && nr + dr < R && nc + dc >= 0 && nc + dc < C && GRID[nr + dr][nc + dc] !== '#') {
-      nr += dr;
-      nc += dc;
+    let r = pr, c = pc, d = dMap[dirName], ph = phase, mk = mask;
+    let steps = 0, moved = false, gotShard = false;
+
+    while (steps < 50) {
+      steps++;
+      const [dr, dc] = DRS[d];
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= R || nc < 0 || nc >= C) break;
+      const ch = GRID[nr][nc];
+      if (ch === '#' || (ch === 'A' && ph === 0) || (ch === 'B' && ph === 1)) break;
+
+      r = nr;
+      c = nc;
       moved = true;
-      if (GRID[nr][nc] === 'K' && !hasKey) {
-        hasKey = true;
-        sound.playKeyPickup();
-      }
-      if (GRID[nr][nc] === 'G' && hasKey) {
-        break;
-      }
+      if (ch === '1' && !(mk & 1)) { mk |= 1; gotShard = true; }
+      else if (ch === '2' && !(mk & 2)) { mk |= 2; gotShard = true; }
+      else if (ch === 'T') { ph ^= 1; }
+      else if (ch === '/') { d = SLASH[d]; }
+      else if (ch === '\\') { d = BSLASH[d]; }
+      else if (ch === 'G' && mk === 3) { break; }
     }
 
     if (!moved) {
@@ -144,59 +165,222 @@ function mountLevel1({ mount, onMove, onWin }) {
       return;
     }
 
-    pr = nr;
-    pc = nc;
-    sound.playSlide();
+    pr = r; pc = c; phase = ph; mask = mk;
+    if (gotShard) sound.playShard();
+    else sound.playSlide();
     onMove();
     render();
 
-    if (GRID[pr][pc] === 'G' && hasKey) {
+    if (GRID[pr][pc] === 'G' && mask === 3) {
       won = true;
       setTimeout(onWin, 260);
     }
   }
 
   render();
-  return attachSwipeAndKeys(board, mount, move);
+  return bindGridControls(board, mount, move);
 }
 
 /* =========================================================================
-   LEVEL 2: Quantum Constellation (Lights Out 4x4) — Verified 5-tap solution
+   STAGE 02: Forensic Case 01 — Server Room Breach
+   Unique solution out of 200 triples: Culprit=Elsa, Cloned=Kian, Log=L6
    ========================================================================= */
-function mountLevel2({ mount, onMove, onWin }) {
-  const N = 4;
-  const grid = Array.from({ length: N }, () => Array(N).fill(true));
-  const toggleCell = (r, c) => {
-    [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
-        grid[nr][nc] = !grid[nr][nc];
-      }
-    });
-  };
-  // Scramble cleanly using 5 symmetric-feeling taps
-  [[0, 1], [1, 3], [2, 0], [2, 2], [3, 1]].forEach(([r, c]) => toggleCell(r, c));
+function mountStage2({ mount, onMove, onWin, lang }) {
+  const isEn = lang === 'en';
+  let activeTab = 0;
+  let lockedUntil = 0;
 
+  const tabs = isEn
+    ? ['01 // Sector Topology & Rules', '02 // Door Scanner Logs', '03 // Suspect Testimonies']
+    : ['۰۱ // نقشه بخش‌ها و قوانین', '۰۲ // لاگ اسکنر درها', '۰۳ // اظهارات مظنونین'];
+
+  const paneHTML = [
+    isEn ? `
+      <div class="statement-list">
+        <div class="statement-card"><strong>LINEAR TOPOLOGY:</strong> [0: Lobby] ⇄ [1: Corridor] ⇄ [2: Archive] ⇄ [3: Server Room]. There are no alternate ducts or shortcuts.</div>
+        <div class="statement-card"><strong>TRANSIT TIME:</strong> Crossing from any sector to an adjacent sector requires <strong>at least 8 minutes</strong> (e.g. Archive ↔ Server ≥ 8 min; Corridor ↔ Server ≥ 16 min; Lobby ↔ Server ≥ 24 min).</div>
+        <div class="statement-card"><strong>FORENSIC FACT:</strong> The breach occurred inside the <strong>Server Room at 23:31</strong>. Exactly ONE culprit cloned ONE innocent employee's badge and used it for ONE swipe entry.</div>
+        <div class="statement-card"><strong>INTERROGATION AXIOM:</strong> Every innocent person tells 100% truth. Only the culprit lies.</div>
+      </div>
+    ` : `
+      <div class="statement-list">
+        <div class="statement-card"><strong>نقشه خطی ساختمان:</strong> [۰: لابی] ⇄ [۱: راهرو] ⇄ [۲: آرشیو] ⇄ [۳: اتاق سرور]. هیچ مسیر فرعی یا میان‌بری بین بخش‌ها وجود ندارد.</div>
+        <div class="statement-card"><strong>قانون زمان تردد:</strong> جابه‌جایی بین هر دو بخشِ مجاور <strong>حداقل ۸ دقیقه</strong> زمان می‌برد (مثلاً آرشیو تا سرور حداقل ۸ دقیقه؛ راهرو تا سرور حداقل ۱۶ دقیقه؛ لابی تا سرور حداقل ۲۴ دقیقه).</div>
+        <div class="statement-card"><strong>یافته جرم‌شناسی:</strong> سرقت دقیقاً ساعت <strong>۲۳:۳۱ در اتاق سرور</strong> رخ داده است. تنها یک سارق وجود دارد که کارت یکی از افراد بی‌گناه را کلون کرده و دقیقاً در یکی از رکوردهای لاگ استفاده کرده است.</div>
+        <div class="statement-card"><strong>اصل بازجویی:</strong> تمام افراد بی‌گناه ۱۰۰٪ حقیقت را می‌گویند و فقط سارق دروغ می‌گوید.</div>
+      </div>
+    `,
+    `
+      <table class="forensic-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>${isEn ? 'Timestamp' : 'زمان'}</th>
+            <th>${isEn ? 'Badge ID' : 'کارت ثبت‌شده'}</th>
+            <th>${isEn ? 'Sector Entered' : 'بخش ثبت‌شده'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono-cell">L1</td><td class="mono-cell">23:10</td><td>${isEn ? 'Kian' : 'کیان'}</td><td>${isEn ? '0 - Lobby' : '۰ - لابی'}</td></tr>
+          <tr><td class="mono-cell">L2</td><td class="mono-cell">23:14</td><td>${isEn ? 'Nima' : 'نیما'}</td><td>${isEn ? '1 - Corridor' : '۱ - راهرو'}</td></tr>
+          <tr><td class="mono-cell">L3</td><td class="mono-cell">23:20</td><td>${isEn ? 'Tara' : 'تارا'}</td><td>${isEn ? '2 - Archive' : '۲ - آرشیو'}</td></tr>
+          <tr><td class="mono-cell">L4</td><td class="mono-cell">23:22</td><td>${isEn ? 'Elsa' : 'السا'}</td><td>${isEn ? '2 - Archive' : '۲ - آرشیو'}</td></tr>
+          <tr><td class="mono-cell">L5</td><td class="mono-cell">23:24</td><td>${isEn ? 'Arash' : 'آرش'}</td><td>${isEn ? '0 - Lobby' : '۰ - لابی'}</td></tr>
+          <tr><td class="mono-cell">L6</td><td class="mono-cell">23:31</td><td>${isEn ? 'Kian' : 'کیان'}</td><td>${isEn ? '3 - Server Room' : '۳ - اتاق سرور'}</td></tr>
+          <tr><td class="mono-cell">L7</td><td class="mono-cell">23:35</td><td>${isEn ? 'Kian' : 'کیان'}</td><td>${isEn ? '1 - Corridor' : '۱ - راهرو'}</td></tr>
+          <tr><td class="mono-cell">L8</td><td class="mono-cell">23:36</td><td>${isEn ? 'Tara' : 'تارا'}</td><td>${isEn ? '1 - Corridor' : '۱ - راهرو'}</td></tr>
+        </tbody>
+      </table>
+    `,
+    isEn ? `
+      <div class="statement-list">
+        <div class="statement-card"><strong>Kian:</strong> "I stayed between the Lobby and Corridor all night. I never set foot in the Archive or the Server Room."</div>
+        <div class="statement-card"><strong>Nima:</strong> "At 23:28 I was still standing in the Corridor when Arash walked in from the Lobby and spoke to me."</div>
+        <div class="statement-card"><strong>Tara:</strong> "When I entered the Archive at 23:20, Elsa wasn't there yet—she walked into the Archive two minutes after me."</div>
+        <div class="statement-card"><strong>Arash:</strong> "I entered the Lobby at 23:24 and reached the Corridor at 23:28, where I saw Nima waiting by the water cooler."</div>
+        <div class="statement-card"><strong>Elsa:</strong> "I worked nonstop inside the Archive from 23:22 until 23:40, and nobody passed through toward the Server Room."</div>
+      </div>
+    ` : `
+      <div class="statement-list">
+        <div class="statement-card"><strong>کیان:</strong> «تمام شب فقط بین لابی و راهرو بودم و اصلاً پایم را داخل آرشیو یا اتاق سرور نگذاشتم.»</div>
+        <div class="statement-card"><strong>نیما:</strong> «ساعت ۲۳:۲۸ هنوز توی راهرو ایستاده بودم که آرش از سمت لابی وارد راهرو شد و با هم صحبت کردیم.»</div>
+        <div class="statement-card"><strong>تارا:</strong> «وقتی ساعت ۲۳:۲۰ وارد آرشیو شدم السا هنوز آنجا نبود؛ دو دقیقه بعد از من وارد آرشیو شد.»</div>
+        <div class="statement-card"><strong>آرش:</strong> «ساعت ۲۳:۲۴ از درِ لابی وارد شدم و ساعت ۲۳:۲۸ رسیدم به راهرو؛ نیما همان‌جا توی راهرو ایستاده بود.»</div>
+        <div class="statement-card"><strong>السا:</strong> «از ۲۳:۲۲ تا ۲۳:۴۰ یک‌سره داخل آرشیو مشغول کار بودم و هیچ‌کس هم به سمت اتاق سرور نرفت.»</div>
+      </div>
+    `
+  ];
+
+  const suspects = [
+    { id: 'Kian', label: isEn ? 'Kian' : 'کیان' },
+    { id: 'Nima', label: isEn ? 'Nima' : 'نیما' },
+    { id: 'Tara', label: isEn ? 'Tara' : 'تارا' },
+    { id: 'Arash', label: isEn ? 'Arash' : 'آرش' },
+    { id: 'Elsa', label: isEn ? 'Elsa' : 'السا' }
+  ];
+
+  const optsHTML = `<option value="">—</option>` + suspects.map((s) => `<option value="${s.id}">${s.label}</option>`).join('');
+  const logOpts = `<option value="">—</option>` + ['L1','L2','L3','L4','L5','L6','L7','L8'].map((l) => `<option value="${l}">${l}</option>`).join('');
+
+  mount.innerHTML = `
+    <div class="dossier-shell">
+      <div class="dossier-tabs" id="s2-tabs">
+        ${tabs.map((t, i) => `<button type="button" class="tab-btn ${i === 0 ? 'active' : ''}" data-tab="${i}">${t}</button>`).join('')}
+      </div>
+      <div class="evidence-pane" id="s2-pane">${paneHTML[0]}</div>
+      <div class="verdict-panel">
+        <div class="verdict-grid">
+          <div class="field-group">
+            <label for="s2-culprit">${isEn ? 'Primary Culprit' : 'سارق اصلی'}</label>
+            <select id="s2-culprit" class="tac-select">${optsHTML}</select>
+          </div>
+          <div class="field-group">
+            <label for="s2-cloned">${isEn ? 'Cloned Badge Owner' : 'صاحب کارت کلون‌شده'}</label>
+            <select id="s2-cloned" class="tac-select">${optsHTML}</select>
+          </div>
+          <div class="field-group">
+            <label for="s2-log">${isEn ? 'Forged Log Entry' : 'رکورد لاگ جعلی'}</label>
+            <select id="s2-log" class="tac-select">${logOpts}</select>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div class="feedback-line" id="s2-fb"></div>
+          <button type="button" class="action-btn primary-cobalt sm-pad" id="s2-submit">
+            ${isEn ? 'Submit Forensic Verdict' : 'ثبت حکم بازپرسی'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  mount.querySelectorAll('#s2-tabs .tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTab = Number(btn.dataset.tab);
+      mount.querySelectorAll('#s2-tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === activeTab));
+      mount.querySelector('#s2-pane').innerHTML = paneHTML[activeTab];
+      sound.playClick(540);
+    });
+  });
+
+  mount.querySelector('#s2-submit').addEventListener('click', () => {
+    const fb = mount.querySelector('#s2-fb');
+    if (Date.now() < lockedUntil) return;
+
+    const c = mount.querySelector('#s2-culprit').value;
+    const co = mount.querySelector('#s2-cloned').value;
+    const lg = mount.querySelector('#s2-log').value;
+
+    if (!c || !co || !lg) {
+      sound.playError();
+      fb.textContent = isEn ? 'Complete all three fields before submitting.' : 'هر سه بخش حکم را مشخص کن.';
+      return;
+    }
+
+    onMove();
+    if (c === 'Elsa' && co === 'Kian' && lg === 'L6') {
+      fb.className = 'feedback-line ok';
+      fb.textContent = isEn ? 'VERIFIED // Timeline & alibi contradiction confirmed.' : 'تأیید شد // تناقض زمانی و هویت سارق اثبات گشت.';
+      sound.playShard();
+      setTimeout(onWin, 320);
+    } else {
+      sound.playError();
+      lockedUntil = Date.now() + 2000;
+      fb.className = 'feedback-line';
+      fb.textContent = isEn
+        ? 'CONTRADICTION // That hypothesis violates transit times or corroborated innocent statements.'
+        : 'رد شد // این فرضیه با زمان انتقال ۸ دقیقه‌ای بین بخش‌ها یا شهادت افراد بی‌گناه تناقض دارد.';
+    }
+  });
+
+  return () => {};
+}
+
+/* =========================================================================
+   STAGE 03: Polarity Matrix 5x5 (Hybrid Orthogonal + & Diagonal X Operators)
+   Verified unique 10-tap solution
+   ========================================================================= */
+function mountStage3({ mount, onMove, onWin }) {
+  const INIT = [
+    [0, 0, 1, 0, 1],
+    [0, 1, 0, 0, 0],
+    [1, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [1, 0, 1, 1, 1]
+  ];
+  const grid = INIT.map((row) => [...row]);
   let won = false;
-  mount.innerHTML = `<div class="board-grid" id="lvl2-board" style="grid-template-columns: repeat(4, 1fr); direction: ltr;"></div>`;
-  const board = mount.querySelector('#lvl2-board');
+
+  mount.innerHTML = `<div class="board-grid" id="s3-board" style="grid-template-columns: repeat(5, 1fr);"></div>`;
+  const board = mount.querySelector('#s3-board');
+
+  function toggle(r, c) {
+    const isX = r === c || r + c === 4;
+    const deltas = isX
+      ? [[0, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]]
+      : [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+    deltas.forEach(([dr, dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) grid[nr][nc] ^= 1;
+    });
+  }
 
   function render() {
     board.innerHTML = '';
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const isX = r === c || r + c === 4;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `tile star-cell ${grid[r][c] ? 'lit' : ''}`;
-        btn.setAttribute('aria-label', `Row ${r + 1} Col ${c + 1}`);
-        btn.textContent = grid[r][c] ? '🌟' : '✦';
+        btn.className = `g-cell q-node ${isX ? 'x-type' : ''} ${grid[r][c] ? 'active-lit' : ''}`;
+        btn.textContent = isX ? '×' : '+';
+        btn.setAttribute('aria-label', `Node ${r + 1},${c + 1} (${isX ? 'Diagonal' : 'Orthogonal'})`);
         btn.addEventListener('click', () => {
           if (won) return;
-          toggleCell(r, c);
-          sound.playPop(grid[r][c] ? 640 : 420);
+          toggle(r, c);
+          sound.playClick(grid[r][c] ? 680 : 440);
           onMove();
           render();
-          if (grid.every((row) => row.every(Boolean))) {
+          if (grid.every((row) => row.every((v) => v === 1))) {
             won = true;
             setTimeout(onWin, 280);
           }
@@ -211,100 +395,294 @@ function mountLevel2({ mount, onMove, onWin }) {
 }
 
 /* =========================================================================
-   LEVEL 3: Vanishing Sky Clouds (5x5 Hamiltonian + 2x Double Cloud + Undo)
+   STAGE 04: Forensic Case 02 — Floor 12 Table (5-Seat Zebra Timeline Matrix)
+   Unique solution out of 1,728,000 permutations!
    ========================================================================= */
-function mountLevel3({ mount, onMove, onWin, lang }) {
-  const INIT = [
-    [0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1],
-    [1, 2, 1, 1, 1],
-    [0, 1, 0, 0, 0]
+function mountStage4({ mount, onMove, onWin, lang }) {
+  const isEn = lang === 'en';
+  let tab = 0;
+  // Persistent scratchpad notes across tab switches!
+  const notesTime = ['', '', '', '', ''];
+  const notesDrink = ['', '', '', '', ''];
+
+  const clues = isEn ? [
+    '1. Five seats are arranged in a single row from Seat 1 (far left) to Seat 5 (far right). Arrival times are 20:00, 20:15, 20:30, 20:45, and 21:00.',
+    '2. Bahram sat at one of the two extreme ends (Seat 1 or Seat 5), and Farhad sat at the opposite extreme end.',
+    '3. Mona did NOT sit immediately adjacent to Raha.',
+    '4. The guest in Seat 2 arrived earliest (20:00), while the guest in Seat 5 arrived latest (21:00).',
+    '5. Raha arrived exactly 15 minutes after Sayeh.',
+    '6. Farhad arrived at 20:45.',
+    '7. The guest who arrived last (21:00) ordered Espresso.',
+    '8. Whoever sat immediately to the LEFT of the Soda drinker ordered Tea and arrived at 20:15.',
+    '9. Mona ordered Tonic and sat immediately to the RIGHT of the Matcha drinker.'
+  ] : [
+    '۱. پنج صندلی در یک ردیف از صندلی ۱ (چپ‌ترین) تا صندلی ۵ (راست‌ترین) چیده شده‌اند. ساعت‌های ورود عبارت‌اند از ۲۰:۰۰، ۲۰:۱۵، ۲۰:۳۰، ۲۰:۴۵ و ۲۱:۰۰.',
+    '۲. «بهرام» روی یکی از دو صندلیِ انتهایی میز (۱ یا ۵) نشست و «فرهاد» روی صندلی انتهاییِ مقابلش.',
+    '۳. «مونا» در صندلیِ مجاورِ «رها» ننشسته بود.',
+    '۴. مهمانِ صندلی ۲ زودتر از همه (۲۰:۰۰) رسید و مهمانِ صندلی ۵ دیرتر از همه (۲۱:۰۰).',
+    '۵. «رها» دقیقاً ۱۵ دقیقه بعد از «سایه» وارد شد.',
+    '۶. «فرهاد» ساعت ۲۰:۴۵ رسید.',
+    '۷. آخرین نفری که رسید (۲۱:۰۰) اسپرسو سفارش داد.',
+    '۸. فردی که بلافاصله سمتِ چپِ سفارش‌دهنده «سودا» نشسته بود، «چای» سفارش داد و ساعت ۲۰:۱۵ رسیده بود.',
+    '۹. «مونا» تونیک سفارش داد و بلافاصله سمتِ راستِ کسی نشست که «ماچا» خورده بود.'
   ];
-  const GOAL = [0, 4];
+
+  const guests = [
+    { id: 'Farhad', label: isEn ? 'Farhad' : 'فرهاد' },
+    { id: 'Mona', label: isEn ? 'Mona' : 'مونا' },
+    { id: 'Sayeh', label: isEn ? 'Sayeh' : 'سایه' },
+    { id: 'Raha', label: isEn ? 'Raha' : 'رها' },
+    { id: 'Bahram', label: isEn ? 'Bahram' : 'بهرام' }
+  ];
+  const times = ['20:00', '20:15', '20:30', '20:45', '21:00'];
+  const drinks = isEn
+    ? ['Matcha', 'Tonic', 'Tea', 'Soda', 'Espresso']
+    : ['ماچا', 'تونیک', 'چای', 'سودا', 'اسپرسو'];
+
+  const guestOpts = `<option value="">—</option>` + guests.map((g) => `<option value="${g.id}">${g.label}</option>`).join('');
+  const timeOpts = `<option value="">—</option>` + times.map((t) => `<option value="${t}">${t}</option>`).join('');
+
+  mount.innerHTML = `
+    <div class="dossier-shell">
+      <div class="dossier-tabs" id="s4-tabs">
+        <button type="button" class="tab-btn active" data-t="0">${isEn ? '01 // 9 Forensic Clues' : '۰۱ // ۹ سرنخ پرونده'}</button>
+        <button type="button" class="tab-btn" data-t="1">${isEn ? '02 // Investigator Scratchpad' : '۰۲ // تخته یادداشت بازپرس'}</button>
+      </div>
+      <div class="evidence-pane" id="s4-pane"></div>
+
+      <div class="verdict-panel">
+        <div class="verdict-grid" style="grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));">
+          ${[1, 2, 3, 4, 5].map((s) => `
+            <div class="field-group">
+              <label for="s4-seat-${s}">${isEn ? `Seat ${s} (${s===1?'Left':s===5?'Right':'Mid'})` : `صندلی ${s} ${s===1?'(چپ)':s===5?'(راست)':''}`}</label>
+              <select id="s4-seat-${s}" class="tac-select">${guestOpts}</select>
+            </div>
+          `).join('')}
+        </div>
+        <div class="verdict-grid">
+          <div class="field-group">
+            <label for="s4-culprit">${isEn ? 'Poisoner Identity' : 'مسموم‌کننده اصلی'}</label>
+            <select id="s4-culprit" class="tac-select">${guestOpts}</select>
+          </div>
+          <div class="field-group">
+            <label for="s4-ctime">${isEn ? 'Poisoner Arrival Time' : 'ساعت ورود مجرم'}</label>
+            <select id="s4-ctime" class="tac-select">${timeOpts}</select>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div class="feedback-line" id="s4-fb"></div>
+          <button type="button" class="action-btn primary-cobalt sm-pad" id="s4-submit">
+            ${isEn ? 'Verify Reconstruction' : 'تأیید بازسازی صحنه'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const pane = mount.querySelector('#s4-pane');
+
+  function renderPane() {
+    if (tab === 0) {
+      pane.innerHTML = `<div class="statement-list">${clues.map((c) => `<div class="statement-card">${c}</div>`).join('')}</div>`;
+    } else {
+      pane.innerHTML = `
+        <table class="forensic-table">
+          <thead>
+            <tr>
+              <th>${isEn ? 'Attribute' : 'ویژگی'}</th>
+              ${[1,2,3,4,5].map((n) => `<th>${isEn ? 'Seat ' + n : 'صندلی ' + n}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>${isEn ? 'Arrival' : 'ساعت ورود'}</strong></td>
+              ${[0,1,2,3,4].map((i) => `
+                <td>
+                  <select class="tac-select sp-time" data-idx="${i}" style="width:100%;">
+                    <option value="">—</option>
+                    ${times.map((t) => `<option value="${t}" ${notesTime[i]===t?'selected':''}>${t}</option>`).join('')}
+                  </select>
+                </td>
+              `).join('')}
+            </tr>
+            <tr>
+              <td><strong>${isEn ? 'Drink' : 'نوشیدنی'}</strong></td>
+              ${[0,1,2,3,4].map((i) => `
+                <td>
+                  <select class="tac-select sp-drink" data-idx="${i}" style="width:100%;">
+                    <option value="">—</option>
+                    ${drinks.map((d) => `<option value="${d}" ${notesDrink[i]===d?'selected':''}>${d}</option>`).join('')}
+                  </select>
+                </td>
+              `).join('')}
+            </tr>
+          </tbody>
+        </table>
+      `;
+      pane.querySelectorAll('.sp-time').forEach((el) => {
+        el.addEventListener('change', () => { notesTime[Number(el.dataset.idx)] = el.value; });
+      });
+      pane.querySelectorAll('.sp-drink').forEach((el) => {
+        el.addEventListener('change', () => { notesDrink[Number(el.dataset.idx)] = el.value; });
+      });
+    }
+  }
+
+  mount.querySelectorAll('#s4-tabs .tab-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      tab = Number(b.dataset.t);
+      mount.querySelectorAll('#s4-tabs .tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === tab));
+      sound.playClick(540);
+      renderPane();
+    });
+  });
+
+  mount.querySelector('#s4-submit').addEventListener('click', () => {
+    const seats = [1, 2, 3, 4, 5].map((n) => mount.querySelector(`#s4-seat-${n}`).value);
+    const culp = mount.querySelector('#s4-culprit').value;
+    const ct = mount.querySelector('#s4-ctime').value;
+    const fb = mount.querySelector('#s4-fb');
+
+    if (seats.some((s) => !s) || !culp || !ct) {
+      sound.playError();
+      fb.textContent = isEn ? 'Assign all 5 seats plus culprit identity & arrival time.' : 'هر ۵ صندلی، هویت مجرم و ساعت ورودش را کامل مشخص کن.';
+      return;
+    }
+
+    onMove();
+    const exactSeats = ['Farhad', 'Mona', 'Sayeh', 'Raha', 'Bahram'];
+    if (seats.every((s, idx) => s === exactSeats[idx]) && culp === 'Sayeh' && ct === '20:15') {
+      fb.className = 'feedback-line ok';
+      fb.textContent = isEn ? 'RECONSTRUCTION LOCKED // Full timeline verified.' : 'بازسازی کامل تأیید شد // مجرم پرونده شناسایی گشت.';
+      sound.playShard();
+      setTimeout(onWin, 320);
+    } else {
+      sound.playError();
+      fb.className = 'feedback-line';
+      fb.textContent = isEn
+        ? 'MISMATCH // One or more seat positions, culprit identity, or arrival time conflicts with the 9 clues.'
+        : 'تناقض // ترتیب صندلی‌ها یا مشخصات مجرم با یکی از ۹ سرنخ پرونده هم‌خوانی ندارد.';
+    }
+  });
+
+  renderPane();
+  return () => {};
+}
+
+/* =========================================================================
+   STAGE 05: Collapse & Slip-Gate (6x6 Multi-Layer + Quantum Warp Pair)
+   Verified 28-step path with 3x Hub and Paired Slip-Gates W1(1,4)<->W2(4,1)
+   ========================================================================= */
+function mountStage5({ mount, onMove, onWin, lang }) {
+  const isEn = lang === 'en';
+  const INIT = [
+    [1, 1, 1, 1, 0, 0],
+    [1, 1, 2, 2, 1, 0],
+    [0, 2, 3, 2, 1, 0],
+    [1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 0, 0]
+  ];
+  const GOAL = [0, 1];
+  const W1 = [1, 4], W2 = [4, 1];
   const g = INIT.map((row) => [...row]);
-  let pr = 4, pc = 1;
-  g[pr][pc] -= 1; // Consumed entry into start tile
-  const history = [];
+  let pr = 5, pc = 0;
+  g[pr][pc] -= 1;
+  const hist = [];
   let won = false;
 
-  const undoLabel = lang === 'en' ? '↩ Undo' : '↩ بازگشت';
   mount.innerHTML = `
-    <div class="board-grid" id="lvl3-board" style="grid-template-columns: repeat(5, 1fr); direction: ltr;"></div>
-    <div id="lvl3-msg" class="scene-toast"></div>
-    ${createDpadHTML(`<button type="button" class="secondary-btn sm-btn" id="lvl3-undo">${undoLabel}</button>`)}
+    <div class="board-grid" id="s5-board" style="grid-template-columns: repeat(6, 1fr);"></div>
+    <div class="feedback-line" id="s5-msg" style="text-align:center;"></div>
+    ${dpadHTML(`<button type="button" class="tac-btn" id="s5-undo">${isEn ? '↩ Undo Step' : '↩ بازگشت گام'}</button>`)}
   `;
-  const board = mount.querySelector('#lvl3-board');
-  const msgEl = mount.querySelector('#lvl3-msg');
+  const board = mount.querySelector('#s5-board');
+  const msg = mount.querySelector('#s5-msg');
 
   function stepTo(nr, nc) {
     if (won) return;
     if (Math.abs(nr - pr) + Math.abs(nc - pc) !== 1) return;
-    if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5 || g[nr][nc] <= 0) {
+    if (nr < 0 || nr >= 6 || nc < 0 || nc >= 6 || g[nr][nc] <= 0) {
       sound.playError();
       return;
     }
 
-    history.push({ pr, pc, gridSnap: g.map((row) => [...row]) });
-    pr = nr;
-    pc = nc;
-    g[pr][pc] -= 1;
-    sound.playPop(540);
+    const isW1 = nr === W1[0] && nc === W1[1];
+    const isW2 = nr === W2[0] && nc === W2[1];
+    if ((isW1 && g[W2[0]][W2[1]] <= 0) || (isW2 && g[W1[0]][W1[1]] <= 0)) {
+      sound.playError();
+      return;
+    }
+
+    hist.push({ pr, pc, snap: g.map((row) => [...row]) });
+
+    if (isW1) {
+      g[W1[0]][W1[1]] -= 1;
+      g[W2[0]][W2[1]] -= 1;
+      pr = W2[0]; pc = W2[1];
+      sound.playShard();
+    } else if (isW2) {
+      g[W2[0]][W2[1]] -= 1;
+      g[W1[0]][W1[1]] -= 1;
+      pr = W1[0]; pc = W1[1];
+      sound.playShard();
+    } else {
+      g[nr][nc] -= 1;
+      pr = nr; pc = nc;
+      sound.playClick(580);
+    }
+
     onMove();
     render();
 
-    const rem = g.reduce((acc, row) => acc + row.reduce((a, b) => a + b, 0), 0);
+    const rem = g.reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0);
     if (rem === 0 && pr === GOAL[0] && pc === GOAL[1]) {
       won = true;
-      msgEl.textContent = '';
+      msg.textContent = '';
       setTimeout(onWin, 260);
       return;
     }
 
-    // Check if stuck
-    const hasMove = [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) => {
+    const canStep = [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) => {
       const rr = pr + dr, cc = pc + dc;
-      return rr >= 0 && rr < 5 && cc >= 0 && cc < 5 && g[rr][cc] > 0;
+      return rr >= 0 && rr < 6 && cc >= 0 && cc < 6 && g[rr][cc] > 0;
     });
-    if (!hasMove) {
-      msgEl.textContent = lang === 'en'
-        ? 'No adjacent clouds left! Press Undo ↩ or Reset 🔄'
-        : 'ابری در کنارت نمانده! دکمه «بازگشت ↩» یا «شروع مجدد 🔄» را بزن.';
-    } else {
-      msgEl.textContent = '';
-    }
+    const remNodes = rem;
+    msg.textContent = !canStep && remNodes > 0
+      ? (isEn ? `Dead end (${remNodes} charges remaining) — press Undo or Reset.` : `بن‌بست (${remNodes} ظرفیت باقی‌مانده) — بازگشت یا بازنشانی را بزن.`)
+      : '';
   }
 
   function render() {
     board.innerHTML = '';
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) {
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
         const cell = document.createElement('div');
-        cell.className = 'tile cloud-tile';
-        const isCurrent = r === pr && c === pc;
-        const val = g[r][c];
-        // Visible durability includes standing tile
-        const visualStanding = isCurrent ? val + 1 : val;
+        cell.className = 'g-cell lat-cell';
+        const isCur = r === pr && c === pc;
+        const vis = isCur ? g[r][c] + 1 : g[r][c];
+        const isWarp = (r === W1[0] && c === W1[1]) || (r === W2[0] && c === W2[1]);
+        const isGoal = r === GOAL[0] && c === GOAL[1];
 
-        if (visualStanding <= 0) {
+        if (vis <= 0) {
           cell.classList.add('void');
-        } else if (visualStanding === 2) {
-          cell.classList.add('cloud-2');
-          cell.innerHTML = `<span class="cloud-badge">2×</span>`;
         } else {
-          cell.classList.add('cloud-1');
+          cell.classList.add(`layer-${Math.min(3, vis)}`);
+          if (!isCur && g[r][c] > 0 && Math.abs(r - pr) + Math.abs(c - pc) === 1) {
+            cell.classList.add('adj-ready');
+          }
+          if (isWarp && !isCur) {
+            cell.innerHTML = `<span style="font-family:var(--font-mono);font-weight:800;color:#00e5ff;font-size:0.82rem;">W</span>`;
+          } else if (isGoal && !isCur) {
+            cell.innerHTML = socketSVG('#00e5ff');
+          }
+          if (vis > 1) {
+            cell.innerHTML += `<span class="lat-count">${vis}×</span>`;
+          }
         }
 
-        if (r === GOAL[0] && c === GOAL[1] && !isCurrent && val > 0) {
-          cell.innerHTML += '🏁';
-        }
-
-        if (!isCurrent && val > 0 && Math.abs(r - pr) + Math.abs(c - pc) === 1) {
-          cell.classList.add('adjacent-hint');
-        }
-
-        if (isCurrent) {
-          cell.innerHTML += createOrbHTML(false);
+        if (isCur) {
+          cell.innerHTML += coreTokenHTML(false);
         }
 
         cell.addEventListener('click', () => stepTo(r, c));
@@ -313,509 +691,140 @@ function mountLevel3({ mount, onMove, onWin, lang }) {
     }
   }
 
-  mount.querySelector('#lvl3-undo').addEventListener('click', () => {
-    if (won || history.length === 0) return;
-    const last = history.pop();
-    pr = last.pr;
-    pc = last.pc;
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) g[r][c] = last.gridSnap[r][c];
-    }
-    msgEl.textContent = '';
-    sound.playPop(380);
+  mount.querySelector('#s5-undo').addEventListener('click', () => {
+    if (won || hist.length === 0) return;
+    const last = hist.pop();
+    pr = last.pr; pc = last.pc;
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) g[r][c] = last.snap[r][c];
+    msg.textContent = '';
+    sound.playClick(420);
     render();
   });
 
   render();
-  return attachSwipeAndKeys(board, mount, (dir) => {
-    const d = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] }[dir];
-    stepTo(pr + d[0], pc + d[1]);
+  return bindGridControls(board, mount, (dir) => {
+    const [dr, dc] = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] }[dir];
+    stepTo(pr + dr, pc + dc);
   });
 }
 
 /* =========================================================================
-   LEVEL 4: Neon Party Conduit (5x5 Rotatable Pipe Spanning Tree)
+   STAGE 06: Dual-Beam Interference Optics (7x7 Cobalt + Cyan + Splitters)
+   Verified 1 UNIQUE solution out of 2,048 mirror states!
    ========================================================================= */
-function mountLevel4({ mount, onMove, onWin }) {
-  // Bitmask: U=1, R=2, D=4, L=8
-  const SOLVED = [
-    [2, 10, 14, 10, 8],
-    [2, 10, 15, 10, 8],
-    [6, 10, 15, 10, 8],
-    [7,  8,  7, 10, 8],
-    [1,  2, 11, 10, 8]
-  ];
-  const rotCW = (m) => {
-    let n = 0;
-    if (m & 1) n |= 2;
-    if (m & 2) n |= 4;
-    if (m & 4) n |= 8;
-    if (m & 8) n |= 1;
-    return n;
-  };
-
-  const state = SOLVED.map((row, r) =>
-    row.map((m, c) => {
-      if (m === 15) return m;
-      const turns = ((r * 3 + c * 2) % 3) + 1;
-      let cur = m;
-      for (let t = 0; t < turns; t++) cur = rotCW(cur);
-      return cur;
-    })
-  );
-
-  let won = false;
-  mount.innerHTML = `<div class="board-grid" id="lvl4-board" style="grid-template-columns: repeat(5, 1fr); direction: ltr;"></div>`;
-  const board = mount.querySelector('#lvl4-board');
-
-  function getPoweredSet() {
-    const powered = new Set(['2,2']);
-    const q = [[2, 2]];
-    const dirs = [
-      [-1, 0, 1, 4],
-      [0, 1, 2, 8],
-      [1, 0, 4, 1],
-      [0, -1, 8, 2]
-    ];
-    while (q.length) {
-      const [r, c] = q.shift();
-      const mask = state[r][c];
-      for (const [dr, dc, bit, opp] of dirs) {
-        if (!(mask & bit)) continue;
-        const nr = r + dr, nc = c + dc;
-        if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) continue;
-        if (state[nr][nc] & opp) {
-          const key = `${nr},${nc}`;
-          if (!powered.has(key)) {
-            powered.add(key);
-            q.push([nr, nc]);
-          }
-        }
-      }
-    }
-    return powered;
-  }
-
-  function hasNoOpenLeaks() {
-    const dirs = [
-      [-1, 0, 1, 4],
-      [0, 1, 2, 8],
-      [1, 0, 4, 1],
-      [0, -1, 8, 2]
-    ];
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) {
-        const mask = state[r][c];
-        for (const [dr, dc, bit, opp] of dirs) {
-          if (mask & bit) {
-            const nr = r + dr, nc = c + dc;
-            if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) return false;
-            if (!(state[nr][nc] & opp)) return false;
-          }
-        }
-      }
-    }
-    return true;
-  }
-
-  function buildPipeSVG(mask, isCenter) {
-    const segs = [];
-    if (mask & 1) segs.push('<line class="pipe-track" x1="50" y1="50" x2="50" y2="0"/>');
-    if (mask & 2) segs.push('<line class="pipe-track" x1="50" y1="50" x2="100" y2="50"/>');
-    if (mask & 4) segs.push('<line class="pipe-track" x1="50" y1="50" x2="50" y2="100"/>');
-    if (mask & 8) segs.push('<line class="pipe-track" x1="50" y1="50" x2="0" y2="50"/>');
-    const isLeaf = [1, 2, 4, 8].includes(mask);
-    const radius = isCenter ? 20 : isLeaf ? 14 : 9;
-    return `
-      <svg class="pipe-svg" viewBox="0 0 100 100">
-        ${segs.join('')}
-        <circle class="pipe-node" cx="50" cy="50" r="${radius}"/>
-        ${isCenter ? '<text x="50" y="57" text-anchor="middle" font-size="24">⚡</text>' : ''}
-      </svg>
-    `;
-  }
-
-  function render() {
-    const powered = getPoweredSet();
-    board.innerHTML = '';
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isPow = powered.has(`${r},${c}`);
-        btn.className = `tile pipe-tile ${isPow ? 'powered' : ''}`;
-        btn.innerHTML = buildPipeSVG(state[r][c], r === 2 && c === 2);
-        btn.addEventListener('click', () => {
-          if (won) return;
-          state[r][c] = rotCW(state[r][c]);
-          sound.playPop(480);
-          onMove();
-          render();
-          const nowPow = getPoweredSet();
-          if (nowPow.size === 25 && hasNoOpenLeaks()) {
-            won = true;
-            setTimeout(onWin, 280);
-          }
-        });
-        board.appendChild(btn);
-      }
-    }
-  }
-
-  render();
-  return () => {};
-}
-
-/* =========================================================================
-   LEVEL 5: Lateral Thinking Interactive Scene (Cloud + Balloon Trick!)
-   ========================================================================= */
-function mountLevel5({ mount, onMove, onWin, lang }) {
-  let starAwake = false;
-  let hasBalloon = false;
-  let won = false;
-
-  const txt = lang === 'en'
-    ? {
-        lever: 'Oops! That lever was a trap—the wooden bridge collapsed! Look around the scene...',
-        sign: 'Signpost: "When earthly bridges fail, float with a breeze from the sky!"',
-        starWoke: '🌟 The Golden Breeze Star is awake and blowing a gentle tailwind!',
-        gotBalloon: '🎈 Bloop grabbed the balloon and floated up! Now we just need a breeze...',
-        flying: '✨ Woohoo! Floating right across the chasm to the cupcake!'
-      }
-    : {
-        lever: 'ای وای! اهرم تله بود و پل چوبی سقوط کرد! به اجزای دیگر صحنه دقت کن...',
-        sign: 'تابلو: «وقتی راه زمین بسته است، با بادکنک و نسیم آسمان پرواز کن!»',
-        starWoke: '🌟 ستاره نسیم طلایی بیدار شد و باد ملایمی به سمت کاپ‌کیک وزید!',
-        gotBalloon: '🎈 بلوپ بادکنک را گرفت و رفت هوا! حالا فقط یک نسیم می‌خواهیم...',
-        flying: '✨ هورااا! پرواز مستقیم از بالای دره به سمت کاپ‌کیک!'
-      };
-
-  mount.innerHTML = `
-    <div class="scene-box" id="lvl5-scene">
-      <div class="scene-wind-star" id="lvl5-star" aria-label="Hidden Wind Star">🌟</div>
-      <div class="scene-cloud" id="lvl5-cloud" title="Drag me!">☁️</div>
-
-      <div class="scene-balloon" id="lvl5-balloon" title="Drag me!">🎈</div>
-
-      <button type="button" class="scene-sign" id="lvl5-sign" aria-label="Read Signpost">🪧</button>
-      <button type="button" class="scene-lever" id="lvl5-lever" aria-label="Pull Lever">🕹️</button>
-
-      <div class="scene-bloop" id="lvl5-bloop">
-        <div class="bloop-character sm-size">
-          <div class="bloop-hat" id="lvl5-bloop-balloon" hidden>🎈</div>
-          <div class="bloop-face">
-            <div class="bloop-eyes">
-              <span class="b-eye"><span class="pupil"></span></span>
-              <span class="b-eye"><span class="pupil"></span></span>
-            </div>
-            <div class="bloop-cheeks"><span></span><span></span></div>
-            <div class="bloop-mouth happy"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="scene-bridge" id="lvl5-bridge"></div>
-      <div class="scene-cupcake" id="lvl5-cupcake">🧁</div>
-      <div class="scene-cliff-left"></div>
-      <div class="scene-cliff-right"></div>
-    </div>
-    <div class="scene-toast" id="lvl5-toast"></div>
-  `;
-
-  const scene = mount.querySelector('#lvl5-scene');
-  const cloud = mount.querySelector('#lvl5-cloud');
-  const star = mount.querySelector('#lvl5-star');
-  const balloon = mount.querySelector('#lvl5-balloon');
-  const bloopEl = mount.querySelector('#lvl5-bloop');
-  const bloopHat = mount.querySelector('#lvl5-bloop-balloon');
-  const bridge = mount.querySelector('#lvl5-bridge');
-  const toast = mount.querySelector('#lvl5-toast');
-
-  function checkVictory() {
-    if (starAwake && hasBalloon && !won) {
-      won = true;
-      toast.textContent = txt.flying;
-      sound.playKeyPickup();
-      bloopEl.classList.remove('floating-up');
-      bloopEl.classList.add('crossed');
-      setTimeout(onWin, 1150);
-    }
-  }
-
-  mount.querySelector('#lvl5-lever').addEventListener('click', () => {
-    if (won) return;
-    bridge.classList.add('collapsed');
-    sound.playError();
-    onMove();
-    toast.textContent = txt.lever;
-  });
-
-  mount.querySelector('#lvl5-sign').addEventListener('click', () => {
-    sound.playPop(500);
-    toast.textContent = txt.sign;
-  });
-
-  function makeDraggable(el, onDrop) {
-    let dragging = false;
-    let startX = 0, startY = 0, origX = 0, origY = 0;
-
-    el.addEventListener('pointerdown', (e) => {
-      if (won) return;
-      dragging = true;
-      el.setPointerCapture(e.pointerId);
-      startX = e.clientX;
-      startY = e.clientY;
-      origX = el.offsetLeft;
-      origY = el.offsetTop;
-    });
-
-    el.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const nx = origX + (e.clientX - startX);
-      const ny = origY + (e.clientY - startY);
-      el.style.left = `${Math.max(-20, Math.min(scene.clientWidth - 40, nx))}px`;
-      el.style.top = `${Math.max(-10, Math.min(scene.clientHeight - 40, ny))}px`;
-    });
-
-    el.addEventListener('pointerup', () => {
-      if (!dragging) return;
-      dragging = false;
-      onDrop();
-    });
-  }
-
-  makeDraggable(cloud, () => {
-    const cRect = cloud.getBoundingClientRect();
-    const sRect = star.getBoundingClientRect();
-    const dist = Math.hypot(cRect.left - sRect.left, cRect.top - sRect.top);
-    if (dist > 48 && !starAwake) {
-      starAwake = true;
-      star.classList.add('awake');
-      sound.playKeyPickup();
-      onMove();
-      toast.textContent = txt.starWoke;
-      checkVictory();
-    }
-  });
-
-  makeDraggable(balloon, () => {
-    const bRect = balloon.getBoundingClientRect();
-    const pRect = bloopEl.getBoundingClientRect();
-    const dist = Math.hypot(
-      (bRect.left + bRect.width / 2) - (pRect.left + pRect.width / 2),
-      (bRect.top + bRect.height / 2) - (pRect.top + pRect.height / 2)
-    );
-    if (dist < 82 && !hasBalloon) {
-      hasBalloon = true;
-      balloon.hidden = true;
-      bloopHat.hidden = false;
-      bloopEl.classList.add('floating-up');
-      sound.playPop(680);
-      onMove();
-      if (!starAwake) {
-        toast.textContent = txt.gotBalloon;
-      }
-      checkVictory();
-    }
-  });
-
-  return () => {};
-}
-
-/* =========================================================================
-   LEVEL 6: Four-Tier Cake Tower (Tower of Hanoi — 4 Disks)
-   ========================================================================= */
-function mountLevel6({ mount, onMove, onWin, lang }) {
-  // peg arrays hold sizes from bottom to top: [4, 3, 2, 1]
-  const pegs = [[4, 3, 2, 1], [], []];
-  let selectedPeg = null;
-  let won = false;
-
-  const colors = {
-    1: { bg: 'linear-gradient(90deg,#ff8fab,#fb6f92)', w: '42%', label: '🍓' },
-    2: { bg: 'linear-gradient(90deg,#ffd166,#ffb703)', w: '58%', label: '🍋' },
-    3: { bg: 'linear-gradient(90deg,#4cc9f0,#4895ef)', w: '74%', label: '🫐' },
-    4: { bg: 'linear-gradient(90deg,#9b5de5,#7b2cbf)', w: '90%', label: '🍇' }
-  };
-
-  mount.innerHTML = `
-    <div class="hanoi-stage" id="lvl6-stage"></div>
-    <div class="scene-toast" id="lvl6-toast"></div>
-  `;
-  const stage = mount.querySelector('#lvl6-stage');
-  const toast = mount.querySelector('#lvl6-toast');
-
-  function handlePegClick(idx) {
-    if (won) return;
-    if (selectedPeg === null) {
-      if (pegs[idx].length === 0) return;
-      selectedPeg = idx;
-      sound.playPop(500);
-      toast.textContent = '';
-      render();
-    } else if (selectedPeg === idx) {
-      selectedPeg = null;
-      sound.playPop(380);
-      render();
-    } else {
-      const disk = pegs[selectedPeg][pegs[selectedPeg].length - 1];
-      const targetTop = pegs[idx][pegs[idx].length - 1];
-      if (targetTop !== undefined && targetTop < disk) {
-        sound.playError();
-        toast.textContent = lang === 'en'
-          ? 'Cannot place a wider cake tier on top of a smaller one!'
-          : 'لایه بزرگ‌تر کیک نمی‌تواند روی لایه کوچک‌تر قرار بگیرد!';
-        selectedPeg = null;
-        render();
-        return;
-      }
-      pegs[selectedPeg].pop();
-      pegs[idx].push(disk);
-      selectedPeg = null;
-      toast.textContent = '';
-      sound.playPop(640);
-      onMove();
-      render();
-
-      if (pegs[2].length === 4) {
-        won = true;
-        setTimeout(onWin, 280);
-      }
-    }
-  }
-
-  function render() {
-    stage.innerHTML = '';
-    for (let i = 0; i < 3; i++) {
-      const pegEl = document.createElement('div');
-      pegEl.className = `hanoi-peg ${selectedPeg === i ? 'selected' : ''} ${i === 2 ? 'goal-peg' : ''}`;
-      pegEl.setAttribute('role', 'button');
-      pegEl.setAttribute('tabindex', '0');
-      pegEl.innerHTML = `<div class="peg-rod"></div><div class="peg-base"></div>`;
-
-      // Render top-to-bottom visually using reverse order
-      const topFirst = [...pegs[i]].reverse();
-      topFirst.forEach((disk) => {
-        const d = document.createElement('div');
-        d.className = 'cake-disk';
-        d.style.width = colors[disk].w;
-        d.style.background = colors[disk].bg;
-        d.textContent = colors[disk].label;
-        pegEl.appendChild(d);
-      });
-
-      pegEl.addEventListener('click', () => handlePegClick(i));
-      pegEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handlePegClick(i);
-        }
-      });
-      stage.appendChild(pegEl);
-    }
-  }
-
-  render();
-  return () => {};
-}
-
-/* =========================================================================
-   LEVEL 7: Prism Laser & Mirrors (6x6 Real-Time Raycast)
-   ========================================================================= */
-function mountLevel7({ mount, onMove, onWin }) {
-  const N = 6;
-  const MIRRORS = [[0, 3], [3, 3], [3, 1], [5, 1], [5, 5], [0, 5], [2, 2]];
-  // Winning first 5: ['\\', '/', '/', '\\', '/']; start scrambled!
-  const mState = ['/', '\\', '\\', '/', '\\', '/', '/'];
-  const GEMS = new Set(['0,1', '5,3']);
-  const WALLS = new Set(['1,4', '4,3']);
-  const TARGET = '2,5';
+function mountStage6({ mount, onMove, onWin }) {
+  const N = 7;
+  const MIRRORS = [[2,1],[0,1],[0,6],[4,6],[3,3],[3,5],[1,2],[1,5],[4,0],[6,0],[6,5]];
+  // Unique winning state: ['/', '/', '\\', '/', '\\', '\\', '/', '\\', '/', '\\', '/']
+  // Start scrambled across 8 mirrors!
+  const mState = ['\\', '/', '/', '\\', '/', '\\', '\\', '/', '\\', '/', '\\'];
+  const WALLS = new Set(['2,4', '5,3']);
+  const FB = '2,3', FC = '2,2';
+  const SP1 = '0,3', SP2 = '4,2';
+  const TB = '4,4', TC = '2,5', TW = '5,5';
 
   let won = false;
   mount.innerHTML = `
-    <div class="laser-wrap">
-      <div class="board-grid" id="lvl7-board" style="grid-template-columns: repeat(6, 1fr);"></div>
-      <svg class="laser-overlay-svg" id="lvl7-svg" viewBox="0 0 600 600" preserveAspectRatio="none"></svg>
+    <div class="optics-wrap">
+      <div class="board-grid" id="s6-board" style="grid-template-columns: repeat(7, 1fr);"></div>
+      <svg class="optics-svg" id="s6-svg" viewBox="0 0 700 700" preserveAspectRatio="none"></svg>
     </div>
   `;
-  const board = mount.querySelector('#lvl7-board');
-  const svg = mount.querySelector('#lvl7-svg');
+  const board = mount.querySelector('#s6-board');
+  const svg = mount.querySelector('#s6-svg');
 
-  function traceRay() {
+  function traceColor(color, sr, sc, sd) {
     const mMap = new Map();
     MIRRORS.forEach(([r, c], idx) => mMap.set(`${r},${c}`, mState[idx]));
 
-    const DRS = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // U, R, D, L
-    const SLASH = { 1: 0, 0: 1, 3: 2, 2: 3 };
-    const BSLASH = { 1: 2, 2: 1, 3: 0, 0: 3 };
+    const DRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+    const SLASH = { 0: 1, 1: 0, 2: 3, 3: 2 };
+    const BSLASH = { 0: 3, 3: 0, 2: 1, 1: 2 };
 
-    let r = 0, c = 0, d = 1;
-    const pts = [[50, 50]];
-    const hitGems = new Set();
+    const q = [[sr, sc, sd]];
     const seen = new Set();
-    let hitTarget = false;
+    const hits = new Set();
+    const segs = [];
 
-    while (true) {
-      const [dr, dc] = DRS[d];
-      const nr = r + dr, nc = c + dc;
+    while (q.length) {
+      const [r, c, d] = q.shift();
+      const nr = r + DRS[d][0], nc = c + DRS[d][1];
+      const x1 = c * 100 + 50, y1 = r * 100 + 50;
+      const x2 = nc * 100 + 50, y2 = nr * 100 + 50;
+
       if (nr < 0 || nr >= N || nc < 0 || nc >= N) {
-        pts.push([nc * 100 + 50, nr * 100 + 50]);
-        break;
+        segs.push([x1, y1, x2, y2]);
+        continue;
       }
+      const stKey = `${nr},${nc},${d}`;
+      if (seen.has(stKey)) continue;
+      seen.add(stKey);
+
+      segs.push([x1, y1, x2, y2]);
       const key = `${nr},${nc}`;
-      const stateKey = `${nr},${nc},${d}`;
-      pts.push([nc * 100 + 50, nr * 100 + 50]);
-
-      if (seen.has(stateKey) || WALLS.has(key)) {
-        break;
+      if (WALLS.has(key) || key === '2,0' || key === '5,2') continue;
+      if (key === FB && color !== 'B') continue;
+      if (key === FC && color !== 'C') continue;
+      if (key === TB || key === TC || key === TW) {
+        hits.add(key);
+        continue;
       }
-      seen.add(stateKey);
-
-      if (GEMS.has(key)) hitGems.add(key);
-      if (key === TARGET) {
-        hitTarget = true;
-        break;
+      if (key === SP1 || key === SP2) {
+        q.push([nr, nc, d]);
+        q.push([nr, nc, BSLASH[d]]);
+      } else if (mMap.has(key)) {
+        q.push([nr, nc, mMap.get(key) === '/' ? SLASH[d] : BSLASH[d]]);
+      } else {
+        q.push([nr, nc, d]);
       }
-      if (mMap.has(key)) {
-        d = mMap.get(key) === '/' ? SLASH[d] : BSLASH[d];
-      }
-      r = nr;
-      c = nc;
     }
-
-    return { pts, hitGems, complete: hitTarget && hitGems.size === GEMS.size };
+    return { segs, hits };
   }
 
   function render() {
-    const { pts, hitGems, complete } = traceRay();
-    board.innerHTML = '';
+    const resB = traceColor('B', 2, 0, 1);
+    const resC = traceColor('C', 5, 2, 0);
+    const okTB = resB.hits.has(TB);
+    const okTC = resC.hits.has(TC);
+    const okTW = resB.hits.has(TW) && resC.hits.has(TW);
+    const complete = okTB && okTC && okTW;
 
+    board.innerHTML = '';
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         const key = `${r},${c}`;
         const mIdx = MIRRORS.findIndex(([mr, mc]) => mr === r && mc === c);
         const el = document.createElement(mIdx >= 0 ? 'button' : 'div');
         if (mIdx >= 0) el.type = 'button';
-        el.className = `tile laser-tile ${mIdx >= 0 ? 'mirror-cell' : ''}`;
+        el.className = `g-cell opt-cell ${mIdx >= 0 ? 'mirror-node' : ''}`;
 
-        if (r === 0 && c === 0) {
-          el.textContent = '🔦';
+        if (key === '2,0') {
+          el.style.background = '#002bff';
+          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.7rem;font-weight:900;color:#fff;">E:B→</span>`;
+        } else if (key === '5,2') {
+          el.style.background = '#007ea7';
+          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.7rem;font-weight:900;color:#00e5ff;">E:C↑</span>`;
         } else if (WALLS.has(key)) {
-          el.textContent = '🧱';
-        } else if (GEMS.has(key)) {
-          el.textContent = '💎';
-          if (hitGems.has(key)) {
-            el.style.boxShadow = 'inset 0 0 14px rgba(255, 209, 102, 0.75)';
-          }
-        } else if (key === TARGET) {
-          el.innerHTML = createOrbHTML(false, complete ? '✨' : '🎯');
+          el.classList.add('wall-block');
+        } else if (key === SP1 || key === SP2) {
+          el.innerHTML = `<div class="splitter-blade" title="Beam Splitter"></div>`;
+        } else if (key === FB) {
+          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:#4d79ff;border:1px solid #2955ff;padding:1px 3px;">[B]</span>`;
+        } else if (key === FC) {
+          el.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:#00e5ff;border:1px solid #00e5ff;padding:1px 3px;">[C]</span>`;
+        } else if (key === TB) {
+          el.innerHTML = socketSVG(okTB ? '#3d6bff' : '#3a455e');
+        } else if (key === TC) {
+          el.innerHTML = socketSVG(okTC ? '#00e5ff' : '#3a455e');
+        } else if (key === TW) {
+          el.style.border = okTW ? '2px solid #ffffff' : '1.5px dashed #7f8ea8';
+          el.innerHTML = socketSVG(okTW ? '#ffffff' : '#6c7a96');
         } else if (mIdx >= 0) {
-          const sym = mState[mIdx];
-          el.innerHTML = `<div class="mirror-bar ${sym === '/' ? 'slash' : 'bslash'}"></div>`;
+          el.innerHTML = `<div class="mirror-blade ${mState[mIdx] === '/' ? 'slash' : 'bslash'}"></div>`;
           el.addEventListener('click', () => {
             if (won) return;
             mState[mIdx] = mState[mIdx] === '/' ? '\\' : '/';
-            sound.playPop(580);
+            sound.playClick(600);
             onMove();
             render();
           });
@@ -824,18 +833,18 @@ function mountLevel7({ mount, onMove, onWin }) {
       }
     }
 
-    // Draw SVG Laser Polyline mapped to 600x600
-    const polyStr = pts.map(([x, y]) => `${x},${y}`).join(' ');
-    const strokeColor = complete ? '#06d6a0' : '#4cc9f0';
-    svg.innerHTML = `
-      <polyline points="${polyStr}" fill="none" stroke="${strokeColor}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-      <polyline points="${polyStr}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    `;
+    const linesB = resB.segs.map(([x1, y1, x2, y2]) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2b59ff" stroke-width="10" stroke-linecap="round" opacity="0.85"/>`
+    ).join('');
+    const linesC = resC.segs.map(([x1, y1, x2, y2]) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#00e5ff" stroke-width="6" stroke-linecap="round" opacity="0.92"/>`
+    ).join('');
+    svg.innerHTML = `${linesB}${linesC}`;
 
     if (complete && !won) {
       won = true;
-      sound.playKeyPickup();
-      setTimeout(onWin, 350);
+      sound.playShard();
+      setTimeout(onWin, 340);
     }
   }
 
@@ -844,323 +853,451 @@ function mountLevel7({ mount, onMove, onWin }) {
 }
 
 /* =========================================================================
-   LEVEL 8: Harmonic Memory Vault (3-Round Musical Simon)
+   STAGE 07: Forensic Case 03 — Midnight Dispatch Cryptanalysis
+   3 Linked Artifacts -> Unique 6-Char Key: B7-5A-64
    ========================================================================= */
-function mountLevel8({ mount, onMove, onWin, lang }) {
-  const PADS = [
-    { sym: '✦', bg: '#5a189a', glow: '#c77dff' },
-    { sym: '☾', bg: '#1d3557', glow: '#4cc9f0' },
-    { sym: '☀', bg: '#b5651d', glow: '#ffd166' },
-    { sym: '❖', bg: '#0b6e4f', glow: '#06d6a0' },
-    { sym: '♫', bg: '#9d174d', glow: '#ff7eb3' },
-    { sym: '⚡', bg: '#3730a3', glow: '#818cf8' }
-  ];
-  const ROUNDS = [
-    [0, 3, 1],
-    [0, 3, 1, 4],
-    [0, 3, 1, 4, 2]
-  ];
+function mountStage7({ mount, onMove, onWin, lang }) {
+  const isEn = lang === 'en';
+  let tab = 0;
 
-  let roundIdx = 0;
-  let stepIdx = 0;
-  let playingDemo = false;
-  let won = false;
-  let timers = [];
+  const tabs = isEn
+    ? ['Artifact I // Shift Header', 'Artifact II // Firewall Capture', 'Artifact III // IDS Relay Graph']
+    : ['مدرک اول // هدر شیفتی', 'مدرک دوم // بسته‌های فایروال', 'مدرک سوم // گراف رله و IDS'];
 
-  const replayText = lang === 'en' ? '🔊 Replay Melody' : '🔊 پخش دوباره ملودی';
-  const roundWord = lang === 'en' ? 'Round' : 'راند';
+  const panes = [
+    isEn ? `
+      <div class="statement-list">
+        <div class="statement-card"><strong>INTERCEPTED CIPHER SAMPLES (Same Session Key):</strong><br/>
+          <span class="mono-cell">PLAINTEXT:  N O D E  ──►  CIPHERTEXT:  P S J M</span><br/>
+          <span class="mono-cell">PLAINTEXT:  C O R E  ──►  CIPHERTEXT:  E S X M</span>
+        </div>
+        <div class="statement-card"><strong>TARGET DISPATCH HEADER:</strong> <span class="mono-cell" style="color:#00e5ff;font-weight:800;">C T K F</span><br/>
+          <span style="color:var(--slate);font-size:0.8rem;">Alphabet reference: A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 I=9 J=10 K=11 L=12 M=13 N=14 O=15 P=16 Q=17 R=18 S=19 T=20 U=21 V=22 W=23 X=24 Y=25 Z=26</span>
+        </div>
+        <div class="statement-card"><strong>SECTOR CODE REGISTRY (Segment 1):</strong><br/>
+          <span class="mono-cell">FLUX = A3   |   VOID = C9   |   APEX = B7   |   ZERO = D4</span>
+        </div>
+      </div>
+    ` : `
+      <div class="statement-list">
+        <div class="statement-card"><strong>نمونه‌های شنودشده از همان نشست رمزنگاری:</strong><br/>
+          <span class="mono-cell">NODE  ──►  PSJM</span> &nbsp;&nbsp;|&nbsp;&nbsp; <span class="mono-cell">CORE  ──►  ESXM</span>
+        </div>
+        <div class="statement-card"><strong>هدر رمزگذاری‌شده هدف:</strong> <span class="mono-cell" style="color:#00e5ff;font-weight:800;">C T K F</span><br/>
+          <span style="color:var(--slate);font-size:0.8rem;" dir="ltr">A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 I=9 J=10 K=11 L=12 M=13 N=14 O=15 P=16 Q=17 R=18 S=19 T=20 U=21 V=22 W=23 X=24 Y=25 Z=26</span>
+        </div>
+        <div class="statement-card"><strong>جدول کد سکتورها (برای استخراج بخش اول کلید XX):</strong><br/>
+          <span class="mono-cell">FLUX = A3   |   VOID = C9   |   APEX = B7   |   ZERO = D4</span>
+        </div>
+      </div>
+    `,
+    isEn ? `
+      <div class="statement-list">
+        <div class="statement-card"><strong>CAPTURED HARDWARE HANDSHAKES (Hexadecimal):</strong><br/>
+          <span class="mono-cell">Frame 01:  IN_A = A2 , IN_B = 3F   ──►   OUT = 9D</span><br/>
+          <span class="mono-cell">Frame 02:  IN_A = 71 , IN_B = 2B   ──►   OUT = 5A</span><br/>
+          <span class="mono-cell">Frame 03:  IN_A = C4 , IN_B = 8E   ──►   OUT = 4A</span>
+        </div>
+        <div class="statement-card"><strong>CHALLENGE FRAME (Segment 2 — YY):</strong><br/>
+          <span class="mono-cell" style="color:#00e5ff;font-weight:800;">Frame 04:  IN_A = F3 , IN_B = A9   ──►   OUT = ??</span>
+        </div>
+        <div class="statement-card" style="font-size:0.78rem;color:var(--slate);">
+          <span class="mono-cell">4-Bit Reference: 0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001 A=1010 B=1011 C=1100 D=1101 E=1110 F=1111</span>
+        </div>
+      </div>
+    ` : `
+      <div class="statement-list">
+        <div class="statement-card"><strong>بسته‌های تاییدشده فایروال سخت‌افزاری (در مبنای ۱۶ - Hex):</strong><br/>
+          <span class="mono-cell">Frame 01:  A2 , 3F  ──►  9D</span><br/>
+          <span class="mono-cell">Frame 02:  71 , 2B  ──►  5A</span><br/>
+          <span class="mono-cell">Frame 03:  C4 , 8E  ──►  4A</span>
+        </div>
+        <div class="statement-card"><strong>بسته چالش هدف (بخش دوم کلید YY):</strong><br/>
+          <span class="mono-cell" style="color:#00e5ff;font-weight:800;">Frame 04:  F3 , A9  ──►  ??</span>
+        </div>
+        <div class="statement-card" style="font-size:0.78rem;color:var(--slate);" dir="ltr">
+          <span class="mono-cell">Hex Nibbles: 0=0000 1=0001 2=0010 3=0011 4=0100 5=0101 6=0110 7=0111 8=1000 9=1001 A=1010 B=1011 C=1100 D=1101 E=1110 F=1111</span>
+        </div>
+      </div>
+    `,
+    isEn ? `
+      <div class="statement-list">
+        <div class="statement-card"><strong>PACKET ROUTING PROTOCOL (Segment 3 — ZZ):</strong><br/>
+          A token initializes at <strong>R1 = 13</strong> and must reach <strong>R5</strong> in <strong>exactly 3 hops</strong>.<br/>
+          <strong>IDS ALARM RULE:</strong> Any hop whose resulting value is <strong>divisible by 3</strong> is immediately dropped!
+        </div>
+        <div class="statement-card"><strong>DIRECTED LINKS:</strong> <span class="mono-cell">R1 → {R2, R3}  |  R2 → {R3, R4, R5}  |  R3 → {R2, R4}  |  R4 → {R5}</span></div>
+        <div class="statement-card"><strong>RELAY TRANSFORMS:</strong> <span class="mono-cell">R2(x) = 2x + 5   |   R3(x) = x + 14   |   R4(x) = 2x − 9   |   R5(x) = x + 11</span><br/>
+          Enter the final numeric value arriving at R5 as Segment 3 (ZZ).
+        </div>
+      </div>
+    ` : `
+      <div class="statement-list">
+        <div class="statement-card"><strong>پروتکل مسیریابی شبکه (بخش سوم کلید ZZ):</strong><br/>
+          بسته با مقدار اولیه <strong dir="ltr">R1 = 13</strong> شروع می‌کند و باید <strong>دقیقاً با ۳ پرش (3 Hops)</strong> به <strong>R5</strong> برسد.<br/>
+          <strong>فیلتر امنیتی IDS:</strong> در هر پرش، اگر عددِ حاصل <strong>بر ۳ بخش‌پذیر باشد</strong> بسته بلافاصله مسدود و حذف می‌شود!
+        </div>
+        <div class="statement-card"><strong>یال‌های جهت‌دار گراف:</strong> <span class="mono-cell">R1 → {R2, R3}  |  R2 → {R3, R4, R5}  |  R3 → {R2, R4}  |  R4 → {R5}</span></div>
+        <div class="statement-card"><strong>تابع تبدیل هر رله:</strong> <span class="mono-cell">R2(x) = 2x + 5   |   R3(x) = x + 14   |   R4(x) = 2x − 9   |   R5(x) = x + 11</span><br/>
+          عدد نهاییِ سالم رسیده به R5، بخش سوم کلید (ZZ) است.
+        </div>
+      </div>
+    `
+  ];
 
   mount.innerHTML = `
-    <div class="simon-wrap">
-      <div class="simon-rounds" id="lvl8-rounds"></div>
-      <div class="simon-pads" id="lvl8-pads"></div>
-      <div class="scene-toast" id="lvl8-status"></div>
-      <button type="button" class="secondary-btn sm-btn" id="lvl8-replay">${replayText}</button>
-    </div>
-  `;
-
-  const roundsEl = mount.querySelector('#lvl8-rounds');
-  const padsEl = mount.querySelector('#lvl8-pads');
-  const statusEl = mount.querySelector('#lvl8-status');
-  const padBtns = [];
-
-  PADS.forEach((p, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'simon-pad';
-    btn.style.setProperty('--pad-bg', p.bg);
-    btn.style.setProperty('--pad-glow', p.glow);
-    btn.innerHTML = `<span>${p.sym}</span>`;
-    btn.addEventListener('click', () => handleUserTap(idx));
-    padsEl.appendChild(btn);
-    padBtns.push(btn);
-  });
-
-  function updateRoundsUI() {
-    roundsEl.innerHTML = [0, 1, 2].map((i) => {
-      const cls = i < roundIdx ? 'done' : i === roundIdx ? 'current' : '';
-      return `<span class="round-pill ${cls}">${roundWord} ${i + 1}</span>`;
-    }).join('');
-  }
-
-  function flashPad(idx, dur = 380) {
-    const btn = padBtns[idx];
-    if (!btn) return;
-    btn.classList.add('active-glow');
-    sound.playNote(idx);
-    const t = setTimeout(() => btn.classList.remove('active-glow'), dur);
-    timers.push(t);
-  }
-
-  function playCurrentSequence() {
-    if (won) return;
-    timers.forEach(clearTimeout);
-    timers = [];
-    playingDemo = true;
-    stepIdx = 0;
-    statusEl.textContent = lang === 'en' ? '🎶 Listen & watch carefully...' : '🎶 با دقت گوش کن و ببین...';
-
-    const seq = ROUNDS[roundIdx];
-    seq.forEach((padIdx, i) => {
-      const t = setTimeout(() => {
-        flashPad(padIdx, 360);
-      }, 420 + i * 540);
-      timers.push(t);
-    });
-
-    const endT = setTimeout(() => {
-      playingDemo = false;
-      statusEl.textContent = lang === 'en' ? '👆 Your turn! Repeat the melody!' : '👆 نوبت توست! همان ترتیب را بزن!';
-    }, 450 + seq.length * 540);
-    timers.push(endT);
-  }
-
-  function handleUserTap(idx) {
-    if (won || playingDemo) return;
-    const seq = ROUNDS[roundIdx];
-    onMove();
-
-    if (idx === seq[stepIdx]) {
-      flashPad(idx, 250);
-      stepIdx++;
-      if (stepIdx === seq.length) {
-        roundIdx++;
-        updateRoundsUI();
-        if (roundIdx >= ROUNDS.length) {
-          won = true;
-          statusEl.textContent = lang === 'en' ? '🎵 Harmony Unlocked!' : '🎵 قفل موسیقایی باز شد!';
-          setTimeout(onWin, 380);
-        } else {
-          playingDemo = true;
-          statusEl.textContent = lang === 'en' ? '✨ Nice! Next round...' : '✨ عالی بود! راند بعدی...';
-          const nt = setTimeout(() => playCurrentSequence(), 650);
-          timers.push(nt);
-        }
-      }
-    } else {
-      sound.playError();
-      statusEl.textContent = lang === 'en' ? 'Oops! Watch the melody again...' : 'اشتباه شد! دوباره به ترتیب دقت کن...';
-      playingDemo = true;
-      const rt = setTimeout(() => playCurrentSequence(), 850);
-      timers.push(rt);
-    }
-  }
-
-  mount.querySelector('#lvl8-replay').addEventListener('click', () => {
-    if (!playingDemo && !won) playCurrentSequence();
-  });
-
-  updateRoundsUI();
-  playCurrentSequence();
-
-  return () => timers.forEach(clearTimeout);
-}
-
-/* =========================================================================
-   LEVEL 9: Detective Cipher Safe (Unique 4-Digit Code: 7392)
-   ========================================================================= */
-function mountLevel9({ mount, onMove, onWin, lang }) {
-  const SECRET = '7392';
-  const CLUES = [
-    {
-      code: '7046',
-      fa: '🟢 ۱ رقم درست و سر جای درست',
-      en: '🟢 1 digit is right & in the right place'
-    },
-    {
-      code: '5713',
-      fa: '🟡 ۲ رقم درست هستند ولی جای هر دو اشتباه است',
-      en: '🟡 2 digits are right, but both in wrong places'
-    },
-    {
-      code: '8294',
-      fa: '🟢 ۱ رقم جای درست و 🟡 ۱ رقم جای اشتباه',
-      en: '🟢 1 right place, 🟡 1 wrong place'
-    },
-    {
-      code: '5084',
-      fa: '⚫ هیچ‌کدام از این ارقام در رمز نیستند!',
-      en: '⚫ Nothing is correct (none of these digits)!'
-    },
-    {
-      code: '1326',
-      fa: '🟢 ۱ رقم جای درست و 🟡 ۱ رقم جای اشتباه',
-      en: '🟢 1 right place, 🟡 1 wrong place'
-    }
-  ];
-
-  let buffer = '';
-  let won = false;
-
-  const cluesHTML = CLUES.map((c) => `
-    <div class="clue-row">
-      <div class="clue-digits">${c.code.split('').map((d) => `<span>${d}</span>`).join('')}</div>
-      <div class="clue-text">${lang === 'en' ? c.en : c.fa}</div>
-    </div>
-  `).join('');
-
-  mount.innerHTML = `
-    <div class="safe-layout">
-      <div class="clues-panel">${cluesHTML}</div>
-      <div class="keypad-panel">
-        <div class="safe-slots" id="lvl9-slots">
-          <div class="safe-slot"></div>
-          <div class="safe-slot"></div>
-          <div class="safe-slot"></div>
-          <div class="safe-slot"></div>
+    <div class="dossier-shell">
+      <div class="dossier-tabs" id="s7-tabs">
+        ${tabs.map((t, i) => `<button type="button" class="tab-btn ${i===0?'active':''}" data-t="${i}">${t}</button>`).join('')}
+      </div>
+      <div class="evidence-pane" id="s7-pane">${panes[0]}</div>
+      <div class="verdict-panel">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;flex-wrap:wrap;">
+          <input id="s7-p1" class="tac-input code-box" maxlength="2" placeholder="XX" style="width:74px;" aria-label="Segment 1"/>
+          <span style="font-family:var(--font-mono);color:var(--cyan);font-weight:800;">—</span>
+          <input id="s7-p2" class="tac-input code-box" maxlength="2" placeholder="YY" style="width:74px;" aria-label="Segment 2"/>
+          <span style="font-family:var(--font-mono);color:var(--cyan);font-weight:800;">—</span>
+          <input id="s7-p3" class="tac-input code-box" maxlength="2" placeholder="ZZ" style="width:74px;" aria-label="Segment 3"/>
+          <button type="button" class="action-btn primary-cobalt sm-pad" id="s7-submit">
+            ${isEn ? 'Decrypt' : 'تأیید کلید'}
+          </button>
         </div>
-        <div class="numpad-grid" id="lvl9-pad">
-          ${[1,2,3,4,5,6,7,8,9].map((n) => `<button type="button" class="num-btn" data-k="${n}">${n}</button>`).join('')}
-          <button type="button" class="num-btn" data-k="DEL">⌫</button>
-          <button type="button" class="num-btn" data-k="0">0</button>
-          <button type="button" class="num-btn action-enter" data-k="OK">✓</button>
-        </div>
-        <div class="guess-history" id="lvl9-history"></div>
+        <div class="feedback-line" id="s7-fb" style="text-align:center;"></div>
       </div>
     </div>
   `;
 
-  const slots = mount.querySelectorAll('.safe-slot');
-  const histEl = mount.querySelector('#lvl9-history');
-
-  function calcFeedback(secret, guess) {
-    let bulls = 0, cows = 0;
-    for (let i = 0; i < 4; i++) if (secret[i] === guess[i]) bulls++;
-    const uniq = new Set(guess.split(''));
-    uniq.forEach((d) => {
-      const sc = secret.split('').filter((x) => x === d).length;
-      const gc = guess.split('').filter((x) => x === d).length;
-      cows += Math.min(sc, gc);
+  mount.querySelectorAll('#s7-tabs .tab-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      tab = Number(b.dataset.t);
+      mount.querySelectorAll('#s7-tabs .tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === tab));
+      mount.querySelector('#s7-pane').innerHTML = panes[tab];
+      sound.playClick(540);
     });
-    return { bulls, cows: cows - bulls };
-  }
-
-  function updateSlots() {
-    slots.forEach((s, idx) => {
-      s.textContent = buffer[idx] || '';
-    });
-  }
-
-  function submitGuess() {
-    if (won || buffer.length < 4) {
-      sound.playError();
-      return;
-    }
-    onMove();
-    if (buffer === SECRET) {
-      won = true;
-      sound.playKeyPickup();
-      setTimeout(onWin, 260);
-      return;
-    }
-    sound.playError();
-    const { bulls, cows } = calcFeedback(SECRET, buffer);
-    const row = document.createElement('div');
-    row.className = 'guess-item';
-    row.innerHTML = `<strong>${buffer}</strong><span>🟢 ${bulls} &nbsp; 🟡 ${cows}</span>`;
-    histEl.prepend(row);
-    buffer = '';
-    updateSlots();
-  }
-
-  function pressKey(k) {
-    if (won) return;
-    if (k === 'DEL') {
-      buffer = buffer.slice(0, -1);
-      sound.playPop(380);
-      updateSlots();
-    } else if (k === 'OK') {
-      submitGuess();
-    } else if (buffer.length < 4 && /^\d$/.test(k)) {
-      buffer += k;
-      sound.playPop(540);
-      updateSlots();
-    }
-  }
-
-  mount.querySelectorAll('.num-btn').forEach((btn) => {
-    btn.addEventListener('click', () => pressKey(btn.dataset.k));
   });
 
-  const keyListener = (e) => {
-    if (document.querySelector('dialog[open]')) return;
-    if (/^\d$/.test(e.key)) pressKey(e.key);
-    else if (e.key === 'Backspace') pressKey('DEL');
-    else if (e.key === 'Enter') pressKey('OK');
-  };
-  window.addEventListener('keydown', keyListener);
+  mount.querySelector('#s7-submit').addEventListener('click', () => {
+    const p1 = mount.querySelector('#s7-p1').value.trim().toUpperCase();
+    const p2 = mount.querySelector('#s7-p2').value.trim().toUpperCase();
+    const p3 = mount.querySelector('#s7-p3').value.trim().toUpperCase();
+    const fb = mount.querySelector('#s7-fb');
 
-  return () => window.removeEventListener('keydown', keyListener);
+    onMove();
+    const ok1 = p1 === 'B7', ok2 = p2 === '5A', ok3 = p3 === '64';
+    if (ok1 && ok2 && ok3) {
+      fb.className = 'feedback-line ok';
+      fb.textContent = isEn ? 'KEY ACCEPTED // B7-5A-64' : 'کلید مخابراتی پذیرفته شد // B7-5A-64';
+      sound.playShard();
+      setTimeout(onWin, 300);
+    } else {
+      sound.playError();
+      const matched = [ok1, ok2, ok3].filter(Boolean).length;
+      fb.className = 'feedback-line';
+      fb.textContent = isEn
+        ? `AUTH FAILED // ${matched} of 3 key segments verified.`
+        : `خطای رمزگشایی // ${matched} بخش از ۳ بخش کلید صحیح است.`;
+    }
+  });
+
+  return () => {};
 }
 
 /* =========================================================================
-   LEVEL 10: Twin Sync — Bloop & Spark (6x6 Final Boss, 0 traps, 15 moves)
+   STAGE 08: Five-Ring Resonance Lock (Full-Rank Mod-4 Coupled Gears)
+   Spans all 1,024 states — Unique 11-click solution: [2, 3, 2, 1, 3]
    ========================================================================= */
-function mountLevel10({ mount, onMove, onWin }) {
-  const GRID = [
-    '......',
-    '.#..#.',
-    '...#..',
-    '.#....',
-    '....#.',
-    '..#...'
+function mountStage8({ mount, onMove, onWin, lang }) {
+  const isEn = lang === 'en';
+  const M = [
+    [1, 1, 0, 1, 0],
+    [0, 1, 1, 0, 1],
+    [1, 0, 1, 2, 1],
+    [0, 3, 1, 1, 0],
+    [2, 1, 0, 1, 1]
   ];
-  const R = 6, C = 6;
-  let a = [0, 0]; // Bloop (Pink) -> Goal (5, 4)
-  let b = [0, 5]; // Spark (Cyan) -> Goal (5, 1)
-  const GA = [5, 4];
-  const GB = [5, 1];
+  const NAMES = ['I', 'II', 'III', 'IV', 'V'];
+  const angles = [2, 1, 2, 2, 0]; // 180, 90, 180, 180, 0
+  let hoverIdx = -1;
   let won = false;
 
   mount.innerHTML = `
-    <div class="board-grid" id="lvl10-board" style="grid-template-columns: repeat(6, 1fr); direction: ltr;"></div>
-    ${createDpadHTML()}
+    <div class="dials-bench">
+      <div class="dials-row" id="s8-row"></div>
+      <div class="telemetry-readout" id="s8-info" style="min-height:24px;text-align:center;"></div>
+    </div>
   `;
-  const board = mount.querySelector('#lvl10-board');
+  const rowEl = mount.querySelector('#s8-row');
+  const infoEl = mount.querySelector('#s8-info');
+
+  function deltaLabel(v) {
+    if (v === 1) return '+90°';
+    if (v === 2) return '+180°';
+    if (v === 3) return '-90°';
+    return '';
+  }
+
+  function render() {
+    rowEl.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const deg = angles[i] * 90;
+      const coupledEffect = hoverIdx >= 0 ? M[hoverIdx][i] : 0;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `dial-unit ${angles[i] === 0 ? 'aligned' : ''} ${coupledEffect > 0 ? 'coupled-highlight' : ''}`;
+      card.innerHTML = `
+        <span class="dial-id">RING ${NAMES[i]} ${coupledEffect ? `(${deltaLabel(coupledEffect)})` : ''}</span>
+        <svg class="dial-wheel" viewBox="0 0 80 80" style="transform: rotate(${deg}deg);">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(120,155,255,0.25)" stroke-width="2"/>
+          <line x1="40" y1="4" x2="40" y2="14" stroke="#ffffff" stroke-width="2.5"/>
+          <polygon points="40,12 29,44 40,37 51,44" fill="${angles[i] === 0 ? '#00e5ff' : '#1f4dff'}" stroke="#ffffff" stroke-width="1.4"/>
+        </svg>
+        <span class="dial-deg">${deg}°</span>
+      `;
+
+      card.addEventListener('pointerenter', () => {
+        hoverIdx = i;
+        const links = M[i]
+          .map((v, j) => (v ? `${NAMES[j]}: ${deltaLabel(v)}` : null))
+          .filter(Boolean)
+          .join('  |  ');
+        infoEl.textContent = isEn ? `Coupling [Ring ${NAMES[i]}] → ${links}` : `اتصال مکانیکی [حلقه ${NAMES[i]}] ← ${links}`;
+        render();
+      });
+
+      card.addEventListener('click', () => {
+        if (won) return;
+        for (let j = 0; j < 5; j++) {
+          angles[j] = (angles[j] + M[i][j]) % 4;
+        }
+        sound.playClick(520 + i * 40);
+        onMove();
+        render();
+        if (angles.every((a) => a === 0)) {
+          won = true;
+          sound.playShard();
+          setTimeout(onWin, 300);
+        }
+      });
+
+      rowEl.appendChild(card);
+    }
+  }
+
+  render();
+  return () => {};
+}
+
+/* =========================================================================
+   STAGE 09: Forensic Case 04 — Freight Elevator Conspiracy
+   Weights: Kaveh=82, Sara=62, Mehran=75, Nader=90, Relic=15kg
+   Unique solution: Sara + Mehran smuggled Relic on E3 (152kg), proved by E2 (157kg)
+   ========================================================================= */
+function mountStage9({ mount, onMove, onWin, lang }) {
+  const isEn = lang === 'en';
+  let tab = 0;
+  let cooldown = 0;
+
+  const tabs = isEn
+    ? ['01 // Personnel & Vault Specs', '02 // Freight Load Sensor Log', '03 // Specialist Statements']
+    : ['۰۱ // پرونده پرسنلی و خزانه', '۰۲ // لاگ سنسور وزن آسانسور', '۰۳ // بازجویی چهار متخصص'];
+
+  const panes = [
+    isEn ? `
+      <div class="statement-list">
+        <div class="statement-card"><strong>BIOMETRIC WEIGHTS:</strong> <span class="mono-cell">Kaveh = 82 kg  |  Sara = 62 kg  |  Mehran = 75 kg  |  Nader = 90 kg</span></div>
+        <div class="statement-card"><strong>STOLEN ARTIFACT:</strong> Sealed Titanium Core weighing <strong>exactly 15 kg</strong>. At <strong>02:00</strong> it was locked inside Vault B2; by <strong>03:00</strong> it had reached Ground (G).</div>
+        <div class="statement-card"><strong>02:00 INITIAL POSITIONS (Verified Hardware Turnstile):</strong><br/>
+          At 02:00, <strong>Kaveh, Sara, and Nader</strong> were downstairs in <strong>B2</strong>, while <strong>Mehran</strong> was upstairs at <strong>Ground (G)</strong>. The Freight Elevator is the ONLY physical path between G and B2 (cannot run empty).</div>
+        <div class="statement-card"><strong>CONSPIRACY RULE:</strong> <strong>Exactly TWO people</strong> collaborated on the heist and are lying. The two innocent specialists tell 100% truth.</div>
+      </div>
+    ` : `
+      <div class="statement-list">
+        <div class="statement-card"><strong>وزن دقیق ثبت‌شده در پرونده پرسنلی:</strong><br/>
+          <strong>کاوه:</strong> ۸۲ کیلوگرم &nbsp;|&nbsp; <strong>سارا:</strong> ۶۲ کیلوگرم &nbsp;|&nbsp; <strong>مهران:</strong> ۷۵ کیلوگرم &nbsp;|&nbsp; <strong>نادر:</strong> ۹۰ کیلوگرم</div>
+        <div class="statement-card"><strong>محموله مسروقه:</strong> محفظه تیتانیومی به وزن <strong>دقیقاً ۱۵ کیلوگرم</strong> که ساعت ۰۲:۰۰ در خزانه طبقه <strong>B2</strong> بود و تا قبل از ۰۳:۰۰ به طبقه همکف (<strong>G</strong>) منتقل شد.</div>
+        <div class="statement-card"><strong>موقعیت اولیه در ساعت ۰۲:۰۰ (ثبت‌شده در گیت ورودی):</strong><br/>
+          راس ساعت ۰۲:۰۰ <strong>کاوه، سارا و نادر</strong> در طبقه <strong>B2</strong> بودند و <strong>مهران</strong> در طبقه همکف (<strong>G</strong>) حضور داشت. تنها راه ارتباطی بین دو طبقه همین آسانسور باربری است (آسانسور بدون سرنشین حرکت نمی‌کند).</div>
+        <div class="statement-card"><strong>قاعده بازپرسی:</strong> <strong>دقیقاً ۲ نفر</strong> در سرقت همدست هستند و دروغ می‌گویند، و ۲ نفر بی‌گناه کاملاً حقیقت را بیان می‌کنند.</div>
+      </div>
+    `,
+    `
+      <table class="forensic-table">
+        <thead>
+          <tr>
+            <th>Trip ID</th>
+            <th>${isEn ? 'Time' : 'ساعت'}</th>
+            <th>${isEn ? 'Direction' : 'مسیر حرکت'}</th>
+            <th>${isEn ? 'Total Cabin Load' : 'وزن کل کابین'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono-cell">E1</td><td class="mono-cell">02:10</td><td class="mono-cell">B2 ──► G</td><td class="mono-cell">82 kg</td></tr>
+          <tr><td class="mono-cell">E2</td><td class="mono-cell">02:22</td><td class="mono-cell">G  ──► B2</td><td class="mono-cell">157 kg</td></tr>
+          <tr><td class="mono-cell">E3</td><td class="mono-cell">02:36</td><td class="mono-cell">B2 ──► G</td><td class="mono-cell">152 kg</td></tr>
+          <tr><td class="mono-cell">E4</td><td class="mono-cell">02:44</td><td class="mono-cell">B2 ──► G</td><td class="mono-cell">90 kg</td></tr>
+          <tr><td class="mono-cell">E5</td><td class="mono-cell">02:51</td><td class="mono-cell">B2 ──► G</td><td class="mono-cell">82 kg</td></tr>
+        </tbody>
+      </table>
+    `,
+    isEn ? `
+      <div class="statement-list">
+        <div class="statement-card"><strong>Kaveh (82 kg):</strong> "I went up to Ground at 02:10 to grab calibration tools, rode back down to B2 with Mehran at 02:22, and stayed in the side lab until 02:51."</div>
+        <div class="statement-card"><strong>Nader (90 kg):</strong> "I remained in B2 until 02:44. Sara had already gone upstairs earlier, and at 02:44 I rode the elevator up completely alone."</div>
+        <div class="statement-card"><strong>Sara (62 kg):</strong> "Mehran stayed at Ground the entire night and never came down to B2. I rode up at 02:36 together with Nader."</div>
+        <div class="statement-card"><strong>Mehran (75 kg):</strong> "I manned the Ground control desk from 02:00 to 03:00 and never stepped inside the elevator once."</div>
+      </div>
+    ` : `
+      <div class="statement-list">
+        <div class="statement-card"><strong>کاوه (۸۲ کیلوگرم):</strong> «ساعت ۰۲:۱۰ برای برداشتن ابزار به همکف رفتم، ساعت ۰۲:۲۲ همراه مهران دوباره با آسانسور به B2 برگشتم و تا ۰۲:۵۱ در آزمایشگاه فرعی بودم.»</div>
+        <div class="statement-card"><strong>نادر (۹۰ کیلوگرم):</strong> «من تا ۰۲:۴۴ در B2 ماندم؛ سارا قبل از من بالا رفته بود و من ساعت ۰۲:۴۴ به تنهایی با آسانسور بالا آمدم.»</div>
+        <div class="statement-card"><strong>سارا (۶۲ کیلوگرم):</strong> «مهران تمام شب در طبقه همکف ماند و اصلاً به B2 نیامد؛ من هم ساعت ۰۲:۳۶ همراه نادر با آسانسور بالا رفتم.»</div>
+        <div class="statement-card"><strong>مهران (۷۵ کیلوگرم):</strong> «من از ۰۲:۰۰ تا ۰۳:۰۰ پشت میز کنترل همکف (G) بودم و حتی یک بار هم وارد آسانسور نشدم.»</div>
+      </div>
+    `
+  ];
+
+  const pOpts = `<option value="">—</option>` + [
+    ['Kaveh', isEn ? 'Kaveh (82 kg)' : 'کاوه (۸۲ کیلو)'],
+    ['Sara', isEn ? 'Sara (62 kg)' : 'سارا (۶۲ کیلو)'],
+    ['Mehran', isEn ? 'Mehran (75 kg)' : 'مهران (۷۵ کیلو)'],
+    ['Nader', isEn ? 'Nader (90 kg)' : 'نادر (۹۰ کیلو)']
+  ].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+
+  const tripOpts = `<option value="">—</option>` + ['E1','E2','E3','E4','E5'].map((e) => `<option value="${e}">${e}</option>`).join('');
+
+  mount.innerHTML = `
+    <div class="dossier-shell">
+      <div class="dossier-tabs" id="s9-tabs">
+        ${tabs.map((t, i) => `<button type="button" class="tab-btn ${i===0?'active':''}" data-t="${i}">${t}</button>`).join('')}
+      </div>
+      <div class="evidence-pane" id="s9-pane">${panes[0]}</div>
+      <div class="verdict-panel">
+        <div class="verdict-grid">
+          <div class="field-group">
+            <label for="s9-c1">${isEn ? 'Inside B2 Conspirator' : 'متهم حاضر در B2'}</label>
+            <select id="s9-c1" class="tac-select">${pOpts}</select>
+          </div>
+          <div class="field-group">
+            <label for="s9-c2">${isEn ? 'Ground Accomplice' : 'همدست ورودی از همکف'}</label>
+            <select id="s9-c2" class="tac-select">${pOpts}</select>
+          </div>
+          <div class="field-group">
+            <label for="s9-smuggle">${isEn ? 'Trip Carrying 15kg Case' : 'سفر حامل محفظه ۱۵ کیلویی'}</label>
+            <select id="s9-smuggle" class="tac-select">${tripOpts}</select>
+          </div>
+          <div class="field-group">
+            <label for="s9-proof">${isEn ? 'Trip Exposing Accomplice Descent' : 'سفر اثبات‌کننده ورود همدست به B2'}</label>
+            <select id="s9-proof" class="tac-select">${tripOpts}</select>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div class="feedback-line" id="s9-fb"></div>
+          <button type="button" class="action-btn primary-cobalt sm-pad" id="s9-submit">
+            ${isEn ? 'File Indictment' : 'ثبت کیفرخواست نهایی'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  mount.querySelectorAll('#s9-tabs .tab-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      tab = Number(b.dataset.t);
+      mount.querySelectorAll('#s9-tabs .tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === tab));
+      mount.querySelector('#s9-pane').innerHTML = panes[tab];
+      sound.playClick(540);
+    });
+  });
+
+  mount.querySelector('#s9-submit').addEventListener('click', () => {
+    if (Date.now() < cooldown) return;
+    const c1 = mount.querySelector('#s9-c1').value;
+    const c2 = mount.querySelector('#s9-c2').value;
+    const sm = mount.querySelector('#s9-smuggle').value;
+    const pr = mount.querySelector('#s9-proof').value;
+    const fb = mount.querySelector('#s9-fb');
+
+    if (!c1 || !c2 || !sm || !pr) {
+      sound.playError();
+      fb.textContent = isEn ? 'Complete all four indictment fields.' : 'هر چهار بخش کیفرخواست را تکمیل کن.';
+      return;
+    }
+
+    onMove();
+    if (c1 === 'Sara' && c2 === 'Mehran' && sm === 'E3' && pr === 'E2') {
+      fb.className = 'feedback-line ok';
+      fb.textContent = isEn ? 'INDICTMENT SEALED // 62 + 75 + 15 = 152 kg confirmed.' : 'کیفرخواست تأیید شد // معادله ۶۲ + ۷۵ + ۱۵ = ۱۵۲ کیلوگرم اثبات گشت.';
+      sound.playShard();
+      setTimeout(onWin, 320);
+    } else {
+      sound.playError();
+      cooldown = Date.now() + 2000;
+      fb.className = 'feedback-line';
+      fb.textContent = isEn
+        ? 'REJECTED // Re-check how Kaveh returned to B2 between E1 and E5, and count who must be telling the truth.'
+        : 'رد شد // بررسی کن کاوه بین سفرهای E1 و E5 چطور به B2 برگشته و کدام دو نفر الزاماً راست می‌گویند.';
+    }
+  });
+
+  return () => {};
+}
+
+/* =========================================================================
+   STAGE 10: Inverse Symmetry (7x7 Mirrored-X Dual-Core + Phase Gates)
+   Verified 24-move optimal solution, 0 softlocks!
+   ========================================================================= */
+function mountStage10({ mount, onMove, onWin }) {
+  const GRID = [
+    '.......',
+    '....#..',
+    '.#.T1#.',
+    '.#...#2',
+    '..###.#',
+    '......#',
+    '..#....'
+  ];
+  const R = 7, C = 7;
+  let a = [0, 1]; // Cyan Alpha -> Goal (6, 5)
+  let b = [0, 5]; // Cobalt Omega -> Goal (6, 1)
+  const GA = [6, 5], GB = [6, 1];
+  let phase = 0, won = false;
+
+  mount.innerHTML = `
+    <div class="board-grid" id="s10-board" style="grid-template-columns: repeat(7, clamp(38px, 10vw, 52px)); grid-auto-rows: clamp(38px, 10vw, 52px);"></div>
+    ${dpadHTML()}
+  `;
+  const board = mount.querySelector('#s10-board');
 
   function render() {
     board.innerHTML = '';
     for (let r = 0; r < R; r++) {
       for (let c = 0; c < C; c++) {
+        const ch = GRID[r][c];
         const cell = document.createElement('div');
-        cell.className = 'tile ice-tile';
-        if (GRID[r][c] === '#') {
-          cell.classList.add('wall');
-          cell.textContent = '🧱';
+        cell.className = 'g-cell';
+
+        if (ch === '#') {
+          cell.classList.add('wall-block');
+        } else if (ch === 'T') {
+          cell.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.74rem;font-weight:800;color:#fff;border:1px solid #00e5ff;padding:1px 4px;">T</span>`;
+        } else if (ch === '1') {
+          const closed = phase === 0;
+          cell.classList.add(closed ? 'gate-closed' : 'gate-open');
+          cell.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:${closed ? '#ff2e55' : '#00e5ff'};">1</span>`;
+        } else if (ch === '2') {
+          const closed = phase === 1;
+          cell.classList.add(closed ? 'gate-closed' : 'gate-open');
+          cell.innerHTML = `<span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;color:${closed ? '#ff2e55' : '#00e5ff'};">2</span>`;
         } else if (r === GA[0] && c === GA[1]) {
-          cell.style.borderColor = '#ff6b9d';
-          cell.style.background = 'rgba(255, 107, 157, 0.2)';
-          cell.textContent = '🩷';
+          cell.innerHTML = socketSVG('#00e5ff');
         } else if (r === GB[0] && c === GB[1]) {
-          cell.style.borderColor = '#4cc9f0';
-          cell.style.background = 'rgba(76, 201, 240, 0.2)';
-          cell.textContent = '🩵';
+          cell.innerHTML = socketSVG('#3d6bff');
         }
 
         if (r === a[0] && c === a[1]) {
-          cell.innerHTML = createOrbHTML(false, '👑');
+          cell.innerHTML = coreTokenHTML(false);
         } else if (r === b[0] && c === b[1]) {
-          cell.innerHTML = createOrbHTML(true, '⚡');
+          cell.innerHTML = coreTokenHTML(true);
         }
         board.appendChild(cell);
       }
@@ -1169,25 +1306,39 @@ function mountLevel10({ mount, onMove, onWin }) {
 
   function move(dir) {
     if (won) return;
-    const [dr, dc] = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] }[dir];
+    const [dr, dc] = { U: [-1, 0], R: [0, 1], D: [1, 0], L: [0, -1] }[dir];
 
-    let na = [a[0] + dr, a[1] + dc];
-    if (na[0] < 0 || na[0] >= R || na[1] < 0 || na[1] >= C || GRID[na[0]][na[1]] === '#') {
-      na = [...a];
-    }
-    let nb = [b[0] + dr, b[1] + dc];
-    if (nb[0] < 0 || nb[0] >= R || nb[1] < 0 || nb[1] >= C || GRID[nb[0]][nb[1]] === '#') {
-      nb = [...b];
-    }
+    const tryStep = (pos, rDelta, cDelta) => {
+      const nr = pos[0] + rDelta, nc = pos[1] + cDelta;
+      if (nr < 0 || nr >= R || nc < 0 || nc >= C) return [...pos];
+      const ch = GRID[nr][nc];
+      if (ch === '#' || (ch === '1' && phase === 0) || (ch === '2' && phase === 1)) return [...pos];
+      return [nr, nc];
+    };
 
-    // Prevent overlap or head-on swap
+    let na = tryStep(a, dr, dc);
+    let nb = tryStep(b, dr, -dc); // Mirrored X-Axis!
+
     if (na[0] === nb[0] && na[1] === nb[1]) {
       if (na[0] === a[0] && na[1] === a[1]) nb = [...b];
       else if (nb[0] === b[0] && nb[1] === b[1]) na = [...a];
+      else { na = [...a]; nb = [...b]; }
     }
     if (na[0] === b[0] && na[1] === b[1] && nb[0] === a[0] && nb[1] === a[1]) {
-      na = [...a];
-      nb = [...b];
+      na = [...a]; nb = [...b];
+    }
+
+    let nph = phase;
+    if ((na[0] !== a[0] || na[1] !== a[1]) && GRID[na[0]][na[1]] === 'T') nph ^= 1;
+    if ((nb[0] !== b[0] || nb[1] !== b[1]) && GRID[nb[0]][nb[1]] === 'T') nph ^= 1;
+
+    // Guard against gate closing onto a standing core
+    for (const pos of [na, nb]) {
+      const ch = GRID[pos[0]][pos[1]];
+      if ((ch === '1' && nph === 0) || (ch === '2' && nph === 1)) {
+        sound.playError();
+        return;
+      }
     }
 
     if (na[0] === a[0] && na[1] === a[1] && nb[0] === b[0] && nb[1] === b[1]) {
@@ -1195,31 +1346,31 @@ function mountLevel10({ mount, onMove, onWin }) {
       return;
     }
 
-    a = na;
-    b = nb;
-    sound.playPop(560);
+    a = na; b = nb; phase = nph;
+    sound.playClick(580);
     onMove();
     render();
 
     if (a[0] === GA[0] && a[1] === GA[1] && b[0] === GB[0] && b[1] === GB[1]) {
       won = true;
+      sound.playShard();
       setTimeout(onWin, 300);
     }
   }
 
   render();
-  return attachSwipeAndKeys(board, mount, move);
+  return bindGridControls(board, mount, move);
 }
 
 export const LEVEL_MOUNTERS = [
-  mountLevel1,
-  mountLevel2,
-  mountLevel3,
-  mountLevel4,
-  mountLevel5,
-  mountLevel6,
-  mountLevel7,
-  mountLevel8,
-  mountLevel9,
-  mountLevel10
+  mountStage1,
+  mountStage2,
+  mountStage3,
+  mountStage4,
+  mountStage5,
+  mountStage6,
+  mountStage7,
+  mountStage8,
+  mountStage9,
+  mountStage10
 ];

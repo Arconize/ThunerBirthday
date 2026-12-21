@@ -1,4 +1,4 @@
-// Synthesized Web Audio Sound & Melody Engine (Zero External Dependencies)
+// Crisp Tactical & Crystalline Web Audio Synthesizer
 
 class SoundEngine {
   constructor() {
@@ -10,9 +10,7 @@ class SoundEngine {
   init() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
-      }
+      if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume();
@@ -23,12 +21,12 @@ class SoundEngine {
     this.enabled = !this.enabled;
     if (this.enabled) {
       this.init();
-      this.playPop(660);
+      this.playClick(740);
     }
     return this.enabled;
   }
 
-  tone(freq, duration = 0.12, type = 'sine', gainVal = 0.14, delay = 0) {
+  tone(freq, duration = 0.1, type = 'triangle', gainVal = 0.12, delay = 0) {
     if (!this.enabled) return;
     this.init();
     if (!this.ctx) return;
@@ -41,7 +39,7 @@ class SoundEngine {
     osc.frequency.setValueAtTime(freq, now);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
@@ -51,8 +49,12 @@ class SoundEngine {
     osc.stop(now + duration + 0.02);
   }
 
-  playPop(freq = 520) {
-    this.tone(freq, 0.09, 'sine', 0.13);
+  playClick(freq = 620) {
+    this.tone(freq, 0.065, 'sine', 0.11);
+  }
+
+  playPop(freq = 620) {
+    this.playClick(freq);
   }
 
   playSlide() {
@@ -62,63 +64,54 @@ class SoundEngine {
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(320, now);
-    osc.frequency.exponentialRampToValueAtTime(580, now + 0.11);
-    gain.gain.setValueAtTime(0.11, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
     osc.connect(gain);
     gain.connect(this.ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.13);
+    osc.stop(now + 0.11);
   }
 
-  playKeyPickup() {
-    this.tone(587.33, 0.1, 'triangle', 0.15, 0);
-    this.tone(880, 0.18, 'triangle', 0.16, 0.08);
+  playShard() {
+    this.tone(783.99, 0.09, 'triangle', 0.13, 0);
+    this.tone(1174.66, 0.16, 'sine', 0.14, 0.06);
   }
 
   playError() {
-    this.tone(210, 0.14, 'sawtooth', 0.09, 0);
-    this.tone(165, 0.18, 'sawtooth', 0.09, 0.09);
-  }
-
-  playNote(index) {
-    // Pleasant C Major Pentatonic: C5, D5, E5, G5, A5, C6
-    const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
-    const freq = notes[index % notes.length];
-    this.tone(freq, 0.32, 'triangle', 0.18, 0);
+    this.tone(155, 0.12, 'sawtooth', 0.08, 0);
+    this.tone(130, 0.15, 'sawtooth', 0.08, 0.08);
   }
 
   playWin() {
-    const chord = [523.25, 659.25, 783.99, 1046.5];
-    chord.forEach((f, idx) => {
-      this.tone(f, 0.28, 'triangle', 0.15, idx * 0.075);
+    // Crisp minor-9th / cyber-crystal arpeggio
+    const notes = [440, 554.37, 659.25, 880, 1108.73];
+    notes.forEach((f, idx) => {
+      this.tone(f, 0.24, 'triangle', 0.13, idx * 0.065);
     });
   }
 
   playHappyBirthday() {
-    if (!this.enabled) {
-      this.enabled = true;
-    }
+    if (!this.enabled) this.enabled = true;
     this.init();
     if (!this.ctx || this.isPlayingSong) return;
 
     this.isPlayingSong = true;
-    // Happy Birthday melody in F major / C major: (freq, beats)
     const G4 = 392.0, A4 = 440.0, B4 = 493.88, C5 = 523.25,
           D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99;
     const seq = [
-      [G4, 0.32], [G4, 0.18], [A4, 0.45], [G4, 0.45], [C5, 0.45], [B4, 0.85],
-      [G4, 0.32], [G4, 0.18], [A4, 0.45], [G4, 0.45], [D5, 0.45], [C5, 0.85],
-      [G4, 0.32], [G4, 0.18], [G5, 0.45], [E5, 0.45], [C5, 0.45], [B4, 0.45], [A4, 0.8],
-      [F5, 0.32], [F5, 0.18], [E5, 0.45], [C5, 0.45], [D5, 0.45], [C5, 1.0]
+      [G4, 0.3], [G4, 0.16], [A4, 0.42], [G4, 0.42], [C5, 0.42], [B4, 0.8],
+      [G4, 0.3], [G4, 0.16], [A4, 0.42], [G4, 0.42], [D5, 0.42], [C5, 0.8],
+      [G4, 0.3], [G4, 0.16], [G5, 0.42], [E5, 0.42], [C5, 0.42], [B4, 0.42], [A4, 0.76],
+      [F5, 0.3], [F5, 0.16], [E5, 0.42], [C5, 0.42], [D5, 0.42], [C5, 0.95]
     ];
 
     let offset = 0.05;
     seq.forEach(([freq, dur]) => {
-      this.tone(freq, dur * 0.92, 'triangle', 0.17, offset);
-      this.tone(freq * 0.5, dur * 0.9, 'sine', 0.07, offset);
+      this.tone(freq, dur * 0.9, 'sine', 0.15, offset);
+      this.tone(freq * 2, dur * 0.5, 'triangle', 0.04, offset);
       offset += dur;
     });
 
