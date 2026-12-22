@@ -521,7 +521,7 @@ document.getElementById('btn-reset-all').addEventListener('click', async () => {
 applyTranslations();
 
 // ==========================================================================
-// TACTICAL BOOT / LOADING SCREEN & INTRO MUSIC SYNCHRONIZER (7.38s intro.ogg)
+// TACTICAL BOOT / LOADING SCREEN & INTRO MUSIC SYNCHRONIZER (Fast 2.6s Boot)
 // ==========================================================================
 (function initBootSequence() {
   const bootScreen = document.getElementById('boot-screen');
@@ -541,6 +541,9 @@ applyTranslations();
     return;
   }
 
+  // مدت زمان لودینگ به میلی‌ثانیه (۲۶۰۰ = ۲.۶ ثانیه)
+  const BOOT_DURATION_MS = 2600;
+
   const BOOT_LOGS = [
     [0, 'MOUNTING ARCHIVE-10 KERNEL...'],
     [22, 'CALIBRATING DUAL-BEAM OPTICS...'],
@@ -553,19 +556,18 @@ applyTranslations();
   let dismissed = false;
   let analyser = null;
   let freqData = null;
-  let fallbackStart = 0;
-  let useFallbackClock = false;
-  const FALLBACK_MS = 7380;
+  let bootStart = 0;
 
   function setupAnalyser() {
     if (analyser) return;
     try {
       sound.init();
-      if (!sound.ctx) return;
+      // Only bind MediaElementSource when AudioContext is actively running so autoplay isn't silenced
+      if (!sound.ctx || sound.ctx.state !== 'running') return;
       const source = sound.ctx.createMediaElementSource(introAudio);
       analyser = sound.ctx.createAnalyser();
       analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.76;
+      analyser.smoothingTimeConstant = 0.72;
       source.connect(analyser);
       analyser.connect(sound.ctx.destination);
       freqData = new Uint8Array(analyser.frequencyBinCount);
@@ -585,17 +587,21 @@ applyTranslations();
     const gap = 4;
     const barW = (W - gap * (bars - 1)) / bars;
 
+    let hasLiveSignal = false;
     if (analyser && freqData) {
       analyser.getByteFrequencyData(freqData);
+      hasLiveSignal = freqData.some((v) => v > 4);
     }
 
     for (let i = 0; i < bars; i++) {
-      let norm = 0.14;
-      if (analyser && freqData && !useFallbackClock) {
+      let norm = 0.16;
+      if (hasLiveSignal) {
         const val = freqData[Math.min(freqData.length - 1, i + 1)] || 0;
-        norm = Math.max(0.1, val / 255);
+        norm = Math.max(0.12, val / 255);
       } else {
-        norm = 0.18 + 0.55 * Math.abs(Math.sin(tNow * 0.006 + i * 0.45)) * Math.min(1, progressRatio * 1.4 + 0.2);
+        const waveA = Math.abs(Math.sin(tNow * 0.008 + i * 0.42));
+        const waveB = Math.abs(Math.cos(tNow * 0.005 - i * 0.28));
+        norm = 0.18 + (0.68 * waveA * 0.65 + 0.35 * waveB) * Math.min(1, progressRatio * 1.6 + 0.25);
       }
       if (state.motionPaused) norm = 0.22;
 
@@ -603,7 +609,7 @@ applyTranslations();
       const x = i * (barW + gap);
       const y = H - bh;
 
-      ctx.fillStyle = norm > 0.62 ? '#00e5ff' : '#002bff';
+      ctx.fillStyle = norm > 0.58 ? '#00e5ff' : '#002bff';
       ctx.fillRect(x, y, barW, bh);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(x, y, barW, 2);
@@ -620,7 +626,7 @@ applyTranslations();
       const startVol = introAudio.volume;
       const fadeStart = performance.now();
       const fadeTick = (now) => {
-        const p = Math.min(1, (now - fadeStart) / 220);
+        const p = Math.min(1, (now - fadeStart) / 360);
         introAudio.volume = Math.max(0, startVol * (1 - p));
         if (p < 1) {
           requestAnimationFrame(fadeTick);
@@ -636,19 +642,13 @@ applyTranslations();
     setTimeout(() => {
       bootScreen.hidden = true;
       document.getElementById('intro-heading')?.focus({ preventScroll: true });
-    }, 640);
+    }, 600);
   }
 
   function tick(now) {
     if (dismissed) return;
 
-    let ratio = 0;
-    if (!useFallbackClock && introAudio.duration && Number.isFinite(introAudio.duration) && introAudio.duration > 0) {
-      ratio = Math.min(1, introAudio.currentTime / introAudio.duration);
-    } else {
-      ratio = Math.min(1, (now - fallbackStart) / FALLBACK_MS);
-    }
-
+    const ratio = Math.min(1, (now - bootStart) / BOOT_DURATION_MS);
     const pct = Math.min(100, Math.floor(ratio * 100));
     fillEl.style.width = `${(ratio * 100).toFixed(1)}%`;
     pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
@@ -665,26 +665,23 @@ applyTranslations();
       fillEl.style.width = '100%';
       pctEl.textContent = '100%';
       statusEl.textContent = 'ARCHIVE ONLINE // ACCESS READY';
-      setTimeout(dismissBoot, 220);
+      setTimeout(dismissBoot, 160);
       return;
     }
 
     requestAnimationFrame(tick);
   }
 
-  function beginLoadingRun(withFallbackClock = false) {
+  function beginLoadingRun() {
     if (sequenceStarted) return;
     sequenceStarted = true;
-    useFallbackClock = withFallbackClock;
-    fallbackStart = performance.now();
+    bootStart = performance.now();
 
     gateEl.hidden = true;
     loaderEl.hidden = false;
     skipBtn.hidden = false;
 
-    if (!withFallbackClock) {
-      setupAnalyser();
-    }
+    setupAnalyser();
     requestAnimationFrame(tick);
   }
 
@@ -693,24 +690,27 @@ applyTranslations();
       fillEl.style.width = '100%';
       pctEl.textContent = '100%';
       statusEl.textContent = 'ARCHIVE ONLINE // ACCESS READY';
-      setTimeout(dismissBoot, 160);
+      setTimeout(dismissBoot, 140);
     }
   });
 
   introAudio.addEventListener('error', () => {
-    if (!sequenceStarted) beginLoadingRun(true);
-    else useFallbackClock = true;
+    if (!sequenceStarted) beginLoadingRun();
   });
 
   async function triggerGestureStart() {
     if (sequenceStarted) return;
     try {
+      sound.init();
+      if (sound.ctx && sound.ctx.state === 'suspended') {
+        await sound.ctx.resume();
+      }
       setupAnalyser();
       introAudio.currentTime = 0;
       await introAudio.play();
-      beginLoadingRun(false);
+      beginLoadingRun();
     } catch {
-      beginLoadingRun(true);
+      beginLoadingRun();
     }
   }
 
@@ -748,7 +748,7 @@ applyTranslations();
   if (playAttempt !== undefined) {
     playAttempt
       .then(() => {
-        beginLoadingRun(false);
+        beginLoadingRun();
       })
       .catch(() => {
         gateEl.hidden = false;
