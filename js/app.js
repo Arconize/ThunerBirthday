@@ -1,4 +1,4 @@
-// Main Application State, View Transitions, Animated Top-Layer Dialogs & Telemetry
+// Main Application State, View Transitions, Animated Top-Layer Dialogs & Boot Synchronizer
 
 import { I18N } from './i18n.js';
 import { sound } from './audio.js';
@@ -497,3 +497,236 @@ document.getElementById('btn-reset-all').addEventListener('click', async () => {
 });
 
 applyTranslations();
+
+// ==========================================================================
+// TACTICAL BOOT / LOADING SCREEN & INTRO MUSIC SYNCHRONIZER (7.38s intro.ogg)
+// ==========================================================================
+(function initBootSequence() {
+  const bootScreen = document.getElementById('boot-screen');
+  const introAudio = document.getElementById('intro-audio');
+  const gateEl = document.getElementById('boot-gate');
+  const loaderEl = document.getElementById('boot-loader');
+  const initBtn = document.getElementById('btn-boot-init');
+  const skipBtn = document.getElementById('btn-boot-skip');
+  const fillEl = document.getElementById('boot-bar-fill');
+  const pctEl = document.getElementById('boot-pct');
+  const statusEl = document.getElementById('boot-status-line');
+  const vizCanvas = document.getElementById('boot-viz');
+
+  if (!bootScreen || !introAudio) return;
+
+  const BOOT_LOGS = [
+    [0,  'MOUNTING ARCHIVE-10 KERNEL...'],
+    [22, 'CALIBRATING DUAL-BEAM OPTICS...'],
+    [46, 'INDEXING FORENSIC DOSSIERS...'],
+    [72, 'DECRYPTING MOD-4 RESONANCE RINGS...'],
+    [94, 'CLEARANCE READY // THUNER']
+  ];
+
+  let sequenceStarted = false;
+  let dismissed = false;
+  let analyser = null;
+  let freqData = null;
+  let fallbackStart = 0;
+  let useFallbackClock = false;
+  const FALLBACK_MS = 7380;
+
+  function setupAnalyser() {
+    if (analyser) return;
+    try {
+      sound.init();
+      if (!sound.ctx) return;
+      const source = sound.ctx.createMediaElementSource(introAudio);
+      analyser = sound.ctx.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.76;
+      source.connect(analyser);
+      analyser.connect(sound.ctx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    } catch {
+      // Fallback gracefully if MediaElementSource already bound or unsupported
+    }
+  }
+
+  function drawVisualizer(progressRatio, tNow) {
+    if (!vizCanvas) return;
+    const ctx = vizCanvas.getContext('2d');
+    const W = vizCanvas.width;
+    const H = vizCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const bars = 24;
+    const gap = 4;
+    const barW = (W - gap * (bars - 1)) / bars;
+
+    if (analyser && freqData) {
+      analyser.getByteFrequencyData(freqData);
+    }
+
+    for (let i = 0; i < bars; i++) {
+      let norm = 0.14;
+      if (analyser && freqData && !useFallbackClock) {
+        const val = freqData[Math.min(freqData.length - 1, i + 1)] || 0;
+        norm = Math.max(0.1, val / 255);
+      } else {
+        norm = 0.18 + 0.55 * Math.abs(Math.sin(tNow * 0.006 + i * 0.45)) * Math.min(1, progressRatio * 1.4 + 0.2);
+      }
+      if (state.motionPaused) norm = 0.22;
+
+      const bh = Math.max(4, Math.round(norm * (H - 4)));
+      const x = i * (barW + gap);
+      const y = H - bh;
+
+      ctx.fillStyle = norm > 0.62 ? '#00e5ff' : '#002bff';
+      ctx.fillRect(x, y, barW, bh);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, barW, 2);
+    }
+  }
+
+  function dismissBoot() {
+    if (dismissed) return;
+    dismissed = true;
+
+    if (!introAudio.paused) {
+      const startVol = introAudio.volume;
+      const fadeStart = performance.now();
+      const fadeTick = (now) => {
+        const p = Math.min(1, (now - fadeStart) / 220);
+        introAudio.volume = Math.max(0, startVol * (1 - p));
+        if (p < 1) {
+          requestAnimationFrame(fadeTick);
+        } else {
+          introAudio.pause();
+          introAudio.volume = 1;
+        }
+      };
+      requestAnimationFrame(fadeTick);
+    }
+
+    bootScreen.classList.add('is-dismissing');
+    setTimeout(() => {
+      bootScreen.hidden = true;
+      document.getElementById('intro-heading')?.focus({ preventScroll: true });
+    }, 640);
+  }
+
+  function tick(now) {
+    if (dismissed) return;
+
+    let ratio = 0;
+    if (!useFallbackClock && introAudio.duration && Number.isFinite(introAudio.duration) && introAudio.duration > 0) {
+      ratio = Math.min(1, introAudio.currentTime / introAudio.duration);
+    } else {
+      ratio = Math.min(1, (now - fallbackStart) / FALLBACK_MS);
+    }
+
+    const pct = Math.min(100, Math.floor(ratio * 100));
+    fillEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+    pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
+
+    let currentLog = BOOT_LOGS[0][1];
+    for (const [threshold, text] of BOOT_LOGS) {
+      if (pct >= threshold) currentLog = text;
+    }
+    statusEl.textContent = currentLog;
+
+    drawVisualizer(ratio, now);
+
+    if (ratio >= 1 || introAudio.ended) {
+      fillEl.style.width = '100%';
+      pctEl.textContent = '100%';
+      statusEl.textContent = 'ARCHIVE ONLINE // ACCESS READY';
+      setTimeout(dismissBoot, 220);
+      return;
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  function beginLoadingRun(withFallbackClock = false) {
+    if (sequenceStarted) return;
+    sequenceStarted = true;
+    useFallbackClock = withFallbackClock;
+    fallbackStart = performance.now();
+
+    gateEl.hidden = true;
+    loaderEl.hidden = false;
+    skipBtn.hidden = false;
+
+    if (!withFallbackClock) {
+      setupAnalyser();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  introAudio.addEventListener('ended', () => {
+    if (!dismissed) {
+      fillEl.style.width = '100%';
+      pctEl.textContent = '100%';
+      statusEl.textContent = 'ARCHIVE ONLINE // ACCESS READY';
+      setTimeout(dismissBoot, 160);
+    }
+  });
+
+  introAudio.addEventListener('error', () => {
+    if (!sequenceStarted) beginLoadingRun(true);
+    else useFallbackClock = true;
+  });
+
+  async function triggerGestureStart() {
+    if (sequenceStarted) return;
+    try {
+      setupAnalyser();
+      introAudio.currentTime = 0;
+      await introAudio.play();
+      beginLoadingRun(false);
+    } catch {
+      beginLoadingRun(true);
+    }
+  }
+
+  initBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerGestureStart();
+  });
+
+  bootScreen.addEventListener('click', () => {
+    if (!gateEl.hidden && !sequenceStarted) {
+      triggerGestureStart();
+    }
+  });
+
+  window.addEventListener('keydown', function onBootKey(e) {
+    if (dismissed) {
+      window.removeEventListener('keydown', onBootKey);
+      return;
+    }
+    if (!gateEl.hidden && !sequenceStarted && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      triggerGestureStart();
+    } else if (sequenceStarted && e.key === 'Escape') {
+      dismissBoot();
+    }
+  });
+
+  skipBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dismissBoot();
+  });
+
+  // Attempt immediate autoplay on load; if browser policy blocks unmuted audio, present tactical init gate
+  const playAttempt = introAudio.play();
+  if (playAttempt !== undefined) {
+    playAttempt
+      .then(() => {
+        beginLoadingRun(false);
+      })
+      .catch(() => {
+        gateEl.hidden = false;
+        initBtn?.focus({ preventScroll: true });
+      });
+  } else {
+    gateEl.hidden = false;
+  }
+})();

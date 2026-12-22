@@ -3,6 +3,9 @@
 export const I18N = {
   fa: {
     appTitle: 'پروتکل تانر',
+    bootPrompt: 'برای شروع بارگذاری و پخش موزیک اینترو کلیک کن',
+    bootInitBtn: 'راه‌اندازی سیستم',
+    bootSkipBtn: 'رد کردن',
     mapBtn: 'پرونده‌ها',
     hintBtn: 'سرنخ',
     heroTitle: 'ده قفل تحلیلی. یک پرونده نهایی.',
@@ -122,6 +125,9 @@ export const I18N = {
   },
   en: {
     appTitle: 'THUNER PROTOCOL',
+    bootPrompt: 'Click to initialize system boot & intro audio',
+    bootInitBtn: 'Initialize System',
+    bootSkipBtn: 'Skip',
     mapBtn: 'Archive',
     hintBtn: 'Intel',
     heroTitle: 'Ten Analytical Locks. One Final Dossier.',

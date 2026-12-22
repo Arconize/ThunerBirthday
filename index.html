@@ -11,6 +11,57 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Intro Boot Audio (Primary OGG + MP3 Safari Fallback) -->
+  <audio id="intro-audio" preload="auto">
+    <source src="music/intro.ogg" type="audio/ogg">
+    <source src="music/intro.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Tactical Boot / Loading Screen -->
+  <div id="boot-screen" class="boot-screen" role="region" aria-label="System Loading Screen">
+    <div class="boot-shutter boot-shutter-top" aria-hidden="true"></div>
+    <div class="boot-shutter boot-shutter-bottom" aria-hidden="true"></div>
+
+    <div class="boot-content" id="boot-content">
+      <div class="boot-emblem-wrap">
+        <div class="boot-ring" aria-hidden="true"></div>
+        <svg class="boot-cross" width="84" height="84" aria-hidden="true">
+          <use href="#crystal-cross"></use>
+        </svg>
+      </div>
+
+      <div class="boot-code-tag" dir="ltr">THUNER // ARCHIVE-10</div>
+
+      <!-- Shown only when browser blocks unmuted autoplay prior to first user click -->
+      <div id="boot-gate" class="boot-gate" hidden>
+        <p class="boot-gate-hint" data-i18n="bootPrompt">برای شروع بارگذاری و پخش موزیک اینترو کلیک کن</p>
+        <button type="button" class="action-btn primary-cobalt" id="btn-boot-init">
+          <span data-i18n="bootInitBtn">راه‌اندازی سیستم</span>
+          <span class="btn-chevron" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <!-- Active Synchronized Loading Progress & Live Audio Spectrum -->
+      <div id="boot-loader" class="boot-loader" hidden>
+        <canvas id="boot-viz" class="boot-viz" width="320" height="46" aria-hidden="true"></canvas>
+
+        <div class="boot-bar-frame" aria-hidden="true">
+          <div class="boot-bar-fill" id="boot-bar-fill"></div>
+        </div>
+
+        <div class="boot-meta-row" dir="ltr">
+          <span id="boot-status-line" class="boot-status-line">INITIALIZING CORE...</span>
+          <span id="boot-pct" class="boot-pct">00%</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="tac-btn sm boot-skip-btn" id="btn-boot-skip" hidden>
+      <span data-i18n="bootSkipBtn">رد کردن</span>
+      <span aria-hidden="true" dir="ltr">»</span>
+    </button>
+  </div>
+
   <!-- Geometric Shard Particle Canvas -->
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
