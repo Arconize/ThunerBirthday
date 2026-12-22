@@ -126,7 +126,8 @@ class BgmController {
     this.sound = soundEngine;
     this.tracks = {
       theme: document.getElementById('theme-audio'),
-      minigame: document.getElementById('minigame-audio')
+      minigame: document.getElementById('minigame-audio'),
+      whoAndwhy: document.getElementById('whoandwhy-audio')
     };
     this.desiredTrack = null;
     this.targetVolume = 0.45; // میزان صدا (بین 0 تا 1) تا روی افکت‌ها غالب نشود

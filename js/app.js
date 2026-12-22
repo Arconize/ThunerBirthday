@@ -291,8 +291,8 @@ function syncBgm() {
   }
   if (state.view === 'intro') {
     bgm.setTrack('theme');
-  } else if (state.view === 'game' && GRID_MATRIX_LEVELS.has(state.currentLevel)) {
-    bgm.setTrack('minigame');
+  } else if (state.view === 'game') {
+    bgm.setTrack(GRID_MATRIX_LEVELS.has(state.currentLevel) ? 'minigame' : 'whoAndwhy');
   } else {
     bgm.setTrack(null);
   }
