@@ -1,11 +1,16 @@
 // Main Application State, View Transitions, Animated Top-Layer Dialogs & Boot Synchronizer
 
 import { I18N } from './i18n.js';
-import { sound } from './audio.js';
+import { sound, bgm } from './audio.js';
 import { LEVEL_MOUNTERS } from './levels.js';
 import { ShardFX, setupFinaleController } from './finale.js';
 
 const STORAGE_KEY = 'thuner_archive10_v2';
+
+// Grid & matrix stages only (0-based indices):
+// 0 = Stage 01 (9x9), 2 = Stage 03 (5x5), 4 = Stage 05 (Collapse Grid), 5 = Stage 06 (7x7 Optics), 9 = Stage 10 (7x7 Symmetry)
+const GRID_MATRIX_LEVELS = new Set([0, 2, 4, 5, 9]);
+let bootDone = false;
 
 const state = {
   lang: 'fa',
@@ -279,11 +284,26 @@ function handleLevelWin() {
   document.getElementById('win-heading').focus({ preventScroll: true });
 }
 
+function syncBgm() {
+  if (!bootDone) {
+    bgm.setTrack(null);
+    return;
+  }
+  if (state.view === 'intro') {
+    bgm.setTrack('theme');
+  } else if (state.view === 'game' && GRID_MATRIX_LEVELS.has(state.currentLevel)) {
+    bgm.setTrack('minigame');
+  } else {
+    bgm.setTrack(null);
+  }
+}
+
 function goToLevel(idx) {
   fx.stopAmbient();
   state.currentLevel = idx;
+  state.view = 'game';
+  syncBgm();
   transitionView(() => {
-    state.view = 'game';
     document.getElementById('view-intro').hidden = true;
     document.getElementById('view-finale').hidden = true;
     document.getElementById('view-game').hidden = false;
@@ -297,8 +317,9 @@ function showIntro() {
     cleanupCurrentLevel();
     cleanupCurrentLevel = null;
   }
+  state.view = 'intro';
+  syncBgm();
   transitionView(() => {
-    state.view = 'intro';
     document.getElementById('view-game').hidden = true;
     document.getElementById('view-finale').hidden = true;
     document.getElementById('view-intro').hidden = false;
@@ -316,8 +337,9 @@ function showFinale() {
     cleanupCurrentLevel();
     cleanupCurrentLevel = null;
   }
+  state.view = 'finale';
+  syncBgm();
   transitionView(() => {
-    state.view = 'finale';
     document.getElementById('view-intro').hidden = true;
     document.getElementById('view-game').hidden = true;
     document.getElementById('view-finale').hidden = false;
@@ -513,10 +535,14 @@ applyTranslations();
   const statusEl = document.getElementById('boot-status-line');
   const vizCanvas = document.getElementById('boot-viz');
 
-  if (!bootScreen || !introAudio) return;
+  if (!bootScreen || !introAudio) {
+    bootDone = true;
+    syncBgm();
+    return;
+  }
 
   const BOOT_LOGS = [
-    [0,  'MOUNTING ARCHIVE-10 KERNEL...'],
+    [0, 'MOUNTING ARCHIVE-10 KERNEL...'],
     [22, 'CALIBRATING DUAL-BEAM OPTICS...'],
     [46, 'INDEXING FORENSIC DOSSIERS...'],
     [72, 'DECRYPTING MOD-4 RESONANCE RINGS...'],
@@ -587,6 +613,8 @@ applyTranslations();
   function dismissBoot() {
     if (dismissed) return;
     dismissed = true;
+    bootDone = true;
+    syncBgm();
 
     if (!introAudio.paused) {
       const startVol = introAudio.volume;

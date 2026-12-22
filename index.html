@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,14 +8,25 @@
   <meta name="description" content="ده چالش تحلیلی، فضایی و کارآگاهی.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
   <!-- Intro Boot Audio (Primary OGG + MP3 Safari Fallback) -->
   <audio id="intro-audio" preload="auto">
     <source src="music/intro.ogg" type="audio/ogg">
     <source src="music/intro.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Background Music Tracks -->
+  <audio id="theme-audio" preload="auto" loop>
+    <source src="music/theme.ogg" type="audio/ogg">
+  </audio>
+  <audio id="minigame-audio" preload="auto" loop>
+    <source src="music/minigame.ogg" type="audio/ogg">
   </audio>
 
   <!-- Tactical Boot / Loading Screen -->
@@ -90,28 +102,28 @@
   <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
     <defs>
       <linearGradient id="cyanBladeA" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#70f8ff"/>
-        <stop offset="55%" stop-color="#00d8ff"/>
-        <stop offset="100%" stop-color="#0051ff"/>
+        <stop offset="0%" stop-color="#70f8ff" />
+        <stop offset="55%" stop-color="#00d8ff" />
+        <stop offset="100%" stop-color="#0051ff" />
       </linearGradient>
       <linearGradient id="cyanBladeB" x1="100%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#00b4ff"/>
-        <stop offset="100%" stop-color="#002699"/>
+        <stop offset="0%" stop-color="#00b4ff" />
+        <stop offset="100%" stop-color="#002699" />
       </linearGradient>
       <!-- Faceted Maltese/Crystal Cross Symbol -->
       <symbol id="crystal-cross" viewBox="0 0 120 120">
         <!-- North Blade -->
-        <polygon points="60,57 41,10 53,17 60,7 60,57" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
-        <polygon points="60,57 79,10 67,17 60,7 60,57" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="60,57 41,10 53,17 60,7 60,57" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2" />
+        <polygon points="60,57 79,10 67,17 60,7 60,57" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2" />
         <!-- East Blade -->
-        <polygon points="63,60 110,41 103,53 113,60 63,60" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
-        <polygon points="63,60 110,79 103,67 113,60 63,60" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="63,60 110,41 103,53 113,60 63,60" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2" />
+        <polygon points="63,60 110,79 103,67 113,60 63,60" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2" />
         <!-- South Blade -->
-        <polygon points="60,63 79,110 67,103 60,113 60,63" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
-        <polygon points="60,63 41,110 53,103 60,113 60,63" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="60,63 79,110 67,103 60,113 60,63" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2" />
+        <polygon points="60,63 41,110 53,103 60,113 60,63" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2" />
         <!-- West Blade -->
-        <polygon points="57,60 10,79 17,67 7,60 57,60" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2"/>
-        <polygon points="57,60 10,41 17,53 7,60 57,60" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2"/>
+        <polygon points="57,60 10,79 17,67 7,60 57,60" fill="url(#cyanBladeA)" stroke="#050b24" stroke-width="2" />
+        <polygon points="57,60 10,41 17,53 7,60 57,60" fill="url(#cyanBladeB)" stroke="#050b24" stroke-width="2" />
       </symbol>
     </defs>
   </svg>
@@ -141,12 +153,14 @@
           <span class="btn-label" data-i18n="hintBtn">سرنخ</span>
         </button>
         <button type="button" class="tac-btn icon-only" id="btn-sound" aria-label="Toggle Audio">
-          <svg id="sound-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg id="sound-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path id="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
         </button>
-        <button type="button" class="tac-btn icon-only" id="btn-motion" aria-label="Toggle Background Motion" title="توقف حرکت پس‌زمینه">
+        <button type="button" class="tac-btn icon-only" id="btn-motion" aria-label="Toggle Background Motion"
+          title="توقف حرکت پس‌زمینه">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <rect id="motion-ind-1" x="6" y="4" width="4" height="16"></rect>
             <rect id="motion-ind-2" x="14" y="4" width="4" height="16"></rect>
@@ -187,7 +201,8 @@
                 ده قفل تحلیلی. یک پرونده نهایی.
               </h1>
               <p class="lead-text" data-i18n="heroSubtitle">
-                اینجا خبری از معماهای ساده و شانسی نیست. پیش رویت ده مرحله جدی قرار دارد: چهار پرونده جنایی و رمزنگاری که فقط با استنتاج دقیق حل می‌شوند، و شش سیستم فضایی، نوری و مکانیکی که باید منطقشان را بشکافی.
+                اینجا خبری از معماهای ساده و شانسی نیست. پیش رویت ده مرحله جدی قرار دارد: چهار پرونده جنایی و رمزنگاری
+                که فقط با استنتاج دقیق حل می‌شوند، و شش سیستم فضایی، نوری و مکانیکی که باید منطقشان را بشکافی.
               </p>
 
               <div class="spec-strip">
@@ -293,11 +308,16 @@
 
               <div class="cyber-cake" id="interactive-cake">
                 <div class="plasma-candles" id="candles-row">
-                  <button type="button" class="candle lit" data-candle="0" aria-label="Flame 1"><span class="flame"></span></button>
-                  <button type="button" class="candle lit" data-candle="1" aria-label="Flame 2"><span class="flame"></span></button>
-                  <button type="button" class="candle lit" data-candle="2" aria-label="Flame 3"><span class="flame"></span></button>
-                  <button type="button" class="candle lit" data-candle="3" aria-label="Flame 4"><span class="flame"></span></button>
-                  <button type="button" class="candle lit" data-candle="4" aria-label="Flame 5"><span class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="0" aria-label="Flame 1"><span
+                      class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="1" aria-label="Flame 2"><span
+                      class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="2" aria-label="Flame 3"><span
+                      class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="3" aria-label="Flame 4"><span
+                      class="flame"></span></button>
+                  <button type="button" class="candle lit" data-candle="4" aria-label="Flame 5"><span
+                      class="flame"></span></button>
                 </div>
                 <div class="monolith-tier tier-top">
                   <span class="monolith-name" dir="ltr">THUNER</span>
@@ -323,7 +343,8 @@
 
           <article class="finale-note-box">
             <p class="finale-note-text" data-i18n="bdayLetter">
-              رد کردن این ده مرحله کار هر کسی نبود. امیدوارم سال جدید زندگیت پر از اتفاق‌های خوب، مسیرهای تازه، آرامش و موفقیت‌های واقعی باشه. دمت گرم که هستی؛ تولدت مبارک تانر.
+              رد کردن این ده مرحله کار هر کسی نبود. امیدوارم سال جدید زندگیت پر از اتفاق‌های خوب، مسیرهای تازه، آرامش و
+              موفقیت‌های واقعی باشه. دمت گرم که هستی؛ تولدت مبارک تانر.
             </p>
             <div class="stats-bar" id="finale-stats"></div>
           </article>
@@ -369,7 +390,8 @@
     <div class="modal-frame">
       <div class="eyebrow-tag" dir="ltr">SYSTEM // STAGE INDEX</div>
       <h1 id="map-dialog-title" class="modal-heading" data-i18n="mapModalTitle">فهرست ده مرحله</h1>
-      <p class="modal-copy" data-i18n="mapModalSub">هر مرحله بعد از باز شدن قفل مرحله قبل فعال می‌شود. پرونده پایانی پس از حل هر ده چالش باز خواهد شد.</p>
+      <p class="modal-copy" data-i18n="mapModalSub">هر مرحله بعد از باز شدن قفل مرحله قبل فعال می‌شود. پرونده پایانی پس
+        از حل هر ده چالش باز خواهد شد.</p>
       <div id="map-grid" class="archive-grid"></div>
       <div class="modal-footer">
         <button type="button" class="danger-link" id="btn-reset-all" data-i18n="resetAllBtn">
@@ -384,4 +406,5 @@
 
   <script type="module" src="js/app.js"></script>
 </body>
+
 </html>
